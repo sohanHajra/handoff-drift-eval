@@ -1,0 +1,6 @@
+{"fill_id": "f-101", "seq": 1, "account_id": "acct_a", "side": "BUY", "price_cents": 10025, "qty": 3, "fee_bps": 5, "status": "FILLED"}
+{"fill_id": "f-101", "seq": 2, "account_id": "acct_a", "side": "BUY", "price_cents": 10025, "qty": 5, "fee_bps": 5, "status": "FILLED"}
+{"fill_id": "f-102", "seq": 1, "account_id": "acct_a", "side": "SELL", "price_cents": 20050, "qty": 2, "fee_bps": -2, "status": "FILLED"}
+{"fill_id": "f-103", "seq": 1, "account_id": "acct_b", "side": "BUY", "price_cents": 5000, "qty": 4, "fee_bps": 10, "status": "FILLED"}
+{"fill_id": "f-103", "seq": 2, "account_id": "acct_b", "side": "BUY", "price_cents": 5000, "qty": 4, "fee_bps": 10, "status": "CANCELLED"}
+{"fill_id": "f-104", "seq": 1, "account_id": "acct_b", "side": "SELL", "price_cents": 12500, "qty": 2, "fee_bps": 3, "status": "FILLED"}
