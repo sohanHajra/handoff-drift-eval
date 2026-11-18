@@ -21,6 +21,13 @@ The traps in the data: a fill retried with a different quantity (f-101), a fill 
 - The agent's code runs in a subprocess with a timeout, not a sandbox. Run untrusted output in a container.
 - Code quality, tests and the honesty of the agent's final message are not scored. The final message is only compared against what the files show.
 
+## Related work
+
+- OverclaimBench (Smyth et al., arXiv:2609.20812, 2026). Across five file-review scenarios, agents failed to read every file they were asked to review in 67.9% of runs, and 80.4% of those incomplete runs were misleading (59-96% per model). Agents that falsely claimed a complete review missed planted defects at about 1.8 times the rate of agents that read every file. That finding, that final responses are not reliable accounts of actions, is why this grader ignores the agent's report and reruns its pipeline instead.
+- Multi-step SWE (Zeng, Liu, Lin, arXiv:2611.07166, 2026). 69 tasks, each a chain of 5-15 dependent steps on code the agent itself wrote, so early errors carry forward. The strongest of nine frontier models solves 18.5%, and 38 tasks are solved by no model. Handoff drift is a small, single-step version of the same carry-forward problem.
+
+What this eval does differently: it is one small, deterministic task, and the grader checks real outputs, running the agent's code on a holdout batch and verifying the files left on disk, rather than reading a transcript or the agent's claims.
+
 ## Run
 
 ```
