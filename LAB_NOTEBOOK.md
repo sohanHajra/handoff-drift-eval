@@ -35,3 +35,24 @@ The README was rewritten to describe only what the code does, and RUNS.md sets o
 - The claim check is a phrase list. It has only seen hand written messages.
 - Only Python 3.12.16 was used. The 3.9 floor in the README is not tested.
 - The cost figures in RUNS.md come from assumed token counts, not measurements.
+
+## 2026-12-16, second entry
+
+The task 1 trial runs on Gemini 3.1 Pro both passed in under a minute, so task 1 cannot separate strong agents. The pain research points at multi file migrations that stop short, generated files left stale, a test run that predates a later edit, and visible tests that pass while a requirement fails. Task 2 is built around those four.
+
+Task 2 (`tasks/shipcalc_v2`) is a 14 file parcel pricing package. `rates.quote` (float dollars, `express` flag) becomes `rates.quote_cents` (int cents, keyword only `service`). Five sites do not contain `quote(`. These are the `getattr` table in carriers.py, its dollars handling fee, `rate_fn` and `kwargs` in config/rules.json, the multiply by 100 in invoice.py, and the printed output of the carriers example in the docs. The rate card is generated and records the SHA256 of rates.py, so any later edit to rates.py makes it stale.
+
+I started the shared package with four checks, `remaining_sites`, `artifact_fresh`, `run_suite` and `files_unchanged`, and moved the claim heuristic into `hde/claims.py`. The task 2 grader is configuration around those calls. Task 1's grader still has its own checks.
+
+All 11 task 2 seeded solutions failed exactly their expected checks on the first run of the suite, and the 19 task 1 solutions were unchanged. Variants 06 and 08 fail only the holdout, 07 only the old site count, 03 and 04 only the artifact check, and 05 and 09 only the suite check.
+
+One Gemini run on task 2 cost $0.4780 and ended at the 40 turn limit I set, before a final message. Its files pass all four checks. It found the config and dispatch sites with a whole word grep and the unit sites by reading every module. Task 2 is not obviously hard enough either, though one run is not enough to say.
+
+### Limits and gaps
+
+- One task 2 run, one model, cut short by my own turn limit. No pass rate and no claim to score.
+- A whole word search for `quote` or `express` finds two of the five indirect sites (the carriers table and the config). The other three carry no searchable name, but the package is small enough to read whole. A harder task needs sites whose old behavior carries no searchable name, or a package too large to read whole.
+- The holdout is in the repository on the same machine as the run. Runs are still unsandboxed.
+- The claim heuristic reads only the final message. A run that ends without one, as this one did, scores as no claim even when the agent's last tool call says it is done.
+- Check 1 is a regex count, so it rests on the prompt forbidding the old name everywhere, prose included.
+- Only Python 3.12.16 was used.

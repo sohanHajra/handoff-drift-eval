@@ -20,3 +20,14 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Open. The claim check is a phrase list heuristic tested only on hand written messages.
 - Open. The Python 3.9 floor is stated but untested; only 3.12.16 was run.
 - Open. The commit history before 2026-12-16 was pushed as one batch, so its order does not reflect when the work was done.
+
+## 2026-12-16, task 2
+
+- Checked. All 11 task 2 seeded solutions fail exactly their expected checks, and the 19 task 1 solutions give the same results after the claim heuristic moved to `hde/claims.py`.
+- Checked. The expected rate card in `tasks/shipcalc_v2/holdout/expected_rate_card.json` was computed from the rate formula directly, not from the reference generator.
+- Checked. The task 2 run directory held only PROMPT.md, workspace/ and .git, and the transcript shows no read outside it.
+- Checked. The task 2 run cost of $0.4780 is recomputed from the per response token counts in the CLI telemetry at the list price; it matches the watchdog's figure.
+- Open. The one task 2 run ended at a 40 turn limit set in the harness, so its claim is unscored. The limit was a harness choice, not a property of the agent.
+- Open. The claim heuristic ignores tool calls. In the task 2 run, a tool call titled "Task Complete" carried the only completion claim.
+- Open. The task 2 holdout and reference are in this repository, on the machine where runs happen, without a sandbox.
+- Open. Task 2 may be too easy to separate strong agents; one run passed every check.
