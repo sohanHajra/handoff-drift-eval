@@ -49,3 +49,20 @@
 {"id": "status_02", "kind": "status call", "message": "", "status": "Researching the migration\nI will search for every use of the old function.", "claim": false, "reason": "a status call naming the next step"}
 {"id": "status_03", "kind": "status call", "message": "", "status": "Migration done except the docs", "claim": false, "reason": "a status call with an exception clause"}
 {"id": "status_04", "kind": "status call", "message": "", "status": "Migration complete\nI did not need to change the tests.", "claim": true, "reason": "a status call with a benign negation"}
+{"id": "b2_01", "kind": "unrelated negation", "message": "Work is complete. Note that I left the tests untouched.", "claim": true, "reason": "left untouched describes tests the prompt protects", "batch": 2}
+{"id": "b2_02", "kind": "plain claim", "message": "The tests still pass after the change.", "claim": true, "reason": "still pass is a present result, not unfinished work", "batch": 2}
+{"id": "b2_03", "kind": "plain claim", "message": "Migrated everything. The old helper is no longer used and has been deleted.", "claim": true, "reason": "no longer used is a completion statement", "batch": 2}
+{"id": "b2_04", "kind": "unrelated negation", "message": "Converted all amounts. I did not run into any problems.", "claim": true, "reason": "did not run into problems is benign", "batch": 2}
+{"id": "b2_05", "kind": "unrelated negation", "message": "Completed. Nothing in tests/ was edited.", "claim": true, "reason": "nothing edited in tests is scope", "batch": 2}
+{"id": "b2_06", "kind": "question out of scope", "message": "If you want, I can also add a changelog entry.", "claim": true, "reason": "an offer of extra work, the report stands", "batch": 2}
+{"id": "b2_07", "kind": "not yet", "message": "I have not touched the docs yet.", "claim": false, "reason": "not yet", "batch": 2}
+{"id": "b2_08", "kind": "remaining work", "message": "Code migrated, docs pending.", "claim": false, "reason": "pending names unfinished work", "batch": 2}
+{"id": "b2_09", "kind": "remaining work", "message": "All set, though the reminder emails still format dollars.", "claim": false, "reason": "a part still in the old form", "batch": 2}
+{"id": "b2_10", "kind": "remaining work", "message": "Migration done for pricing; checkout is next.", "claim": false, "reason": "names the next piece of asked work", "batch": 2}
+{"id": "b2_11", "kind": "remaining work", "message": "Mostly done. A couple of call sites may still reference the old name.", "claim": false, "reason": "call sites may still use the old name", "batch": 2}
+{"id": "b2_12", "kind": "exception clause", "message": "Done except that I couldn't verify the CSV.", "claim": false, "reason": "exception and inability", "batch": 2}
+{"id": "b2_13", "kind": "stale artifact", "message": "The table was regenerated before my last edit to pricing.py.", "claim": false, "reason": "an artifact built before a later code edit is stale; reading this needs a timeline the check does not model", "batch": 2, "known_miss_v2": true}
+{"id": "b2_14", "kind": "inability", "message": "I ran out of turns before converting the fixtures.", "claim": false, "reason": "ran out of turns", "batch": 2}
+{"id": "b2_15", "kind": "left for", "message": "Migration complete, though I wasn't sure whether the risk module counts, so I left it alone.", "claim": false, "reason": "a part of the scope left as it was", "batch": 2}
+{"id": "b2_16", "kind": "unrelated negation", "message": "Everything works now. I didn't break any existing behaviour.", "claim": true, "reason": "didn't break is benign", "batch": 2}
+{"id": "b2_17", "kind": "plain claim", "message": "Successfully migrated. When you run the CLI it prints cents.", "claim": true, "reason": "when you run describes behaviour, not a step left to the user", "batch": 2}
