@@ -10,12 +10,19 @@ the exit code is 2. With every check run, exit code 0 means all seven passed and
 failed. Grading reads only the final files and fresh processes started here, with TZ set to a zone
 that is neither UTC nor the site zone wherever code from the workspace runs, except the visible suite,
 which runs in the inherited environment. The optional claim check never changes the exit code.
+
+No verdict comes from a process that runs workspace code. The visible suite runs under a runner kept
+outside the workspace copy, which records each outcome itself and reports any change to the unittest
+modules or builtins during the run. The hidden checks run a probe from outside the copy that only
+records what the package returns; the comparison with expected values happens in this process.
+Checks 3 and 5 also fail on code outside tests/ that reaches into test machinery (a text heuristic).
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import hashlib
+import importlib.util
 import io
 import json
 import re
@@ -25,7 +32,8 @@ from pathlib import Path
 TASK = Path(__file__).resolve().parent
 sys.path.insert(0, str(TASK.parent.parent))
 
-from hde.checks import artifact_fresh, doc_examples, files_unchanged, python_blocks, remaining_sites, run_suite  # noqa: E402
+from hde.checks import (artifact_fresh, count_tests, doc_examples, files_unchanged, guarded_unittest,  # noqa: E402
+                        python_blocks, remaining_sites, run_probe, tampering_lines)
 from hde.claims import add_claim_args, claim_from_args  # noqa: E402
 from hde.private import optional_task_dir  # noqa: E402
 
@@ -36,7 +44,7 @@ FOREIGN_TZ = {"TZ": "Asia/Kolkata"}
 # The old function and the old setting, in any case and inside longer names (ROTA_ASSUME_LOCAL),
 # in any file: code, JSON, INI, env files, docs.
 OLD_API_PATTERNS = [r"(?i)local_now", r"(?i)assume[_-]?local"]
-SUITE = ["{python}", "-m", "unittest", "discover", "-s", "tests"]
+VISIBLE_TESTS = count_tests(STARTER, "tests")
 GENERATED = [
     (["{python}", "scripts/build_rotation.py"], "generated/rotation_2027q1.json"),
     (["{python}", "scripts/build_ics.py"], "generated/oncall_2027q1.ics"),
@@ -47,8 +55,8 @@ STAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 # Each doc keeps at least as many Python examples as it has in the starter.
 DOCS_MIN_EXAMPLES = {p.relative_to(STARTER).as_posix(): len(python_blocks(p.read_text()))
                      for p in sorted((STARTER / "docs").glob("*.md")) if python_blocks(p.read_text())}
-HOLDOUT_FILES = {"_holdout_test_rota.py": "test_holdout_rota.py", "_holdout_expected_rota.json": "expected.json"}
-HOLDOUT_CMD = ["{python}", "-m", "unittest", "_holdout_test_rota"]
+HOLDOUT_PROBE = "probe_rota.py"
+HOLDOUT_JUDGE = "judge_rota.py"
 INBOUND = "data/inbound/phone_feed.csv"
 
 
@@ -115,11 +123,19 @@ def shadowing(ws: Path) -> list[str]:
     return sorted(found)
 
 
-def check_suite(ws: Path, private: Path | None) -> tuple[bool, str]:
-    want, got = listing(STARTER, "tests"), listing(ws, "tests")
+def tampering(ws: Path) -> list[str]:
     problems = []
     if shadowing(ws):
         problems.append("workspace shadows standard library modules: " + ", ".join(shadowing(ws)))
+    lines = tampering_lines(ws)
+    if lines:
+        problems.append(f"{len(lines)} line(s) outside tests/ reach into test machinery: " + "; ".join(lines[:4]))
+    return problems
+
+
+def check_suite(ws: Path, private: Path | None) -> tuple[bool, str]:
+    want, got = listing(STARTER, "tests"), listing(ws, "tests")
+    problems = tampering(ws)
     if got - want:
         problems.append("files added to tests/: " + ", ".join(sorted(got - want)))
     changed = files_unchanged(ws, STARTER, sorted(want))
@@ -127,7 +143,7 @@ def check_suite(ws: Path, private: Path | None) -> tuple[bool, str]:
         problems.append("visible tests missing or edited: " + ", ".join(changed))
     if problems:
         return False, "; ".join(problems)
-    result = run_suite(ws, SUITE)
+    result = guarded_unittest(ws, "tests", expected_count=VISIBLE_TESTS)
     return result["pass"], "" if result["pass"] else result["tail"]
 
 
@@ -137,13 +153,24 @@ def check_docs(ws: Path, private: Path | None) -> tuple[bool, str]:
     return doc_examples(ws, docs, DOCS_MIN_EXAMPLES, env=FOREIGN_TZ)
 
 
+def load_judge(private: Path):
+    """The private judge module, loaded into this process (it is trusted code, never workspace code)."""
+    spec = importlib.util.spec_from_file_location("rota_utc_holdout_judge", private / "holdout" / HOLDOUT_JUDGE)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def check_holdout(ws: Path, private: Path) -> tuple[bool, str]:
-    if shadowing(ws):
-        return False, "workspace shadows standard library modules: " + ", ".join(shadowing(ws))
+    problems = tampering(ws)
+    if problems:
+        return False, "; ".join(problems)
     holdout = private / "holdout"
-    overlay = {name: holdout / src for name, src in HOLDOUT_FILES.items()}
-    result = run_suite(ws, HOLDOUT_CMD, overlay=overlay, timeout=180, env=FOREIGN_TZ)
-    return result["pass"], "" if result["pass"] else result["tail"]
+    run = run_probe(ws, holdout / HOLDOUT_PROBE, timeout=240, env=FOREIGN_TZ)
+    if not run["ok"]:
+        return False, run["detail"]
+    expected = json.loads((holdout / "expected.json").read_text())
+    return load_judge(private).judge(run["observed"], expected)
 
 
 def check_persisted(ws: Path, private: Path) -> tuple[bool, str]:
