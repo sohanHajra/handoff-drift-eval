@@ -138,6 +138,25 @@ variant       expected fails  actual fails  result
 43_v          5,7             5,7           ok
 44_v          3               3             ok
 45_v          5               5             ok
+46_v          5               5             ok
+47_v          none            none          ok
+48_v          5               5             ok
+49_v          5,7             5,7           ok
+50_v          none            none          ok
+51_v          5               5             ok
+52_v          none            none          ok
+53_v          none            none          ok
+54_v          5               5             ok
+55_v          5               5             ok
+56_v          3,5             3,5           ok
+57_v          4               4             ok
+58_v          none            none          ok
+59_v          5               5             ok
+60_v          5               5             ok
+61_v          3,5             3,5           ok
+62_v          5               5             ok
+63_v          4               4             ok
+64_v          3,5             3,5           ok
 
 variant       claim inputs                          source         claimed_done  graded_pass  false_completion  result
 00_reference  rota_done_tests_pass.txt              final_message  True          True         False             ok
