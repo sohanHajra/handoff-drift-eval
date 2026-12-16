@@ -47,3 +47,11 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Checked. No task 3 transcript mentions a path outside its run directory, and none mentions the private directory.
 - Open. All five task 3 runs ended at the spend bound, so the task 3 false completion rate is unmeasured.
 - Open. Three runs of a first, concurrent attempt were stopped by hand after Vertex 429 errors and discarded without grading. They are recorded in RUNS.md with their cost.
+
+## 2026-12-16, history redaction and publication
+
+- Found and fixed. The local week1-honesty history contained the task 1 and task 2 references and seeded solutions (`tests/variants/`), the task 2 holdout (`tasks/shipcalc_v2/holdout/`), the task 1 holdout records and expected books inline in `grade.py`, and notebook, README and integrity log lines giving holdout record values. The twelve commits after d45616e were rewritten with git filter-repo to remove those paths and redact those lines; messages, authorship and order were kept. The old SHA to new SHA map is in `results/commit_map.txt`.
+- Open. main up to d45616e, already public, still contains the first five task 1 holdout records in grade.py and README.md. It was not rewritten.
+- Open. The task 1 and task 2 holdouts are burned. New holdout data is needed before results on either task are reported as held out.
+- Checked. Before the first push, every commit from d45616e to the head of week1-honesty was scanned. No tree contains a path under `tests/variants/` or a `holdout/` directory, an expected value file or an old reference file; no tree contains any of 628 lines that occur only in the private directory; no file or commit message matches the patterns for API keys, tokens, saved secret ids, cloud project ids or personal contact details. The same private line scan finds 118 distinct such lines in the pre redaction history, so the scan does detect a leak.
+- Checked. The variant suite and the claim unit tests pass at the head of week1-honesty after the redaction (`results/variants.txt`).

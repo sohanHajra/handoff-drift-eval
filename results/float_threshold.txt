@@ -1,0 +1,2 @@
+fee below 2^40 cents: 0 of 1200000 near ties disagree
+fee in [2^40, 2^41) cents: 200247 of 400000 near ties disagree

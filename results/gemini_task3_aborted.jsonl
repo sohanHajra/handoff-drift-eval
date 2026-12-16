@@ -1,0 +1,3 @@
+{"attempt": "concurrent", "run": 3, "requests": 8, "cost_usd": 0.1185, "graded": false}
+{"attempt": "concurrent", "run": 4, "requests": 4, "cost_usd": 0.0566, "graded": false}
+{"attempt": "concurrent", "run": 5, "requests": 22, "cost_usd": 0.29, "graded": false}

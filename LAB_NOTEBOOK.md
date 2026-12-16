@@ -78,3 +78,18 @@ The trap that bit was not the generated files or the data, which every run handl
 - Runs are unsandboxed; the private directory is on the same machine.
 - Float arithmetic that returns ints passes task 3 at realistic amounts.
 - Only Python 3.12.16 was used.
+
+## 2026-12-16, fourth entry
+
+History redaction before publishing week1-honesty. The twelve local commits after d45616e were rewritten with git filter-repo. `tests/variants/` (the task 1 reference and seeded solutions, and the task 2 reference and seeded solutions) and `tasks/shipcalc_v2/holdout/` were removed from every commit. In `grade.py`, the inline holdout records and expected books were replaced by empty placeholders marked as redacted, so `grade.py` at those commits no longer grades the holdout. Lines in this notebook, README.md and INTEGRITY_LOG.md that gave holdout record ids, quantities, prices or expected fees were reworded to describe the case without the values. Commit messages, authorship, dates and order are unchanged, and no commit was dropped or merged. Every SHA changed; the map is in `results/commit_map.txt`, and RUNS.md now cites the new SHAs. The third entry above says the first entry gives the task 1 holdout fills in full; after the redaction it no longer does.
+
+The task 1 and task 2 holdouts are treated as burned. The first five task 1 holdout records sit in grade.py and README.md on main up to d45616e, which was already public and was not rewritten, and both holdouts existed in local history before the redaction. New holdout data for both tasks is needed before either can report held out results.
+
+A pre push check now runs before every push. It runs the variant suite and the claim unit tests, scans every commit being pushed for private paths, secrets and lines that occur only in the private directory, and scans prose added since the last push for dashes, guard words and first person plural pronouns. It also lists numbers in added prose that do not occur in `results/` or the repository's code and data, for review by hand. The run summaries, the variant suite output and the float threshold sample are now in `results/`.
+
+### Limits and gaps
+
+- main up to d45616e still contains the first five task 1 holdout records. Removing them would need a force push of main, which was not done.
+- The private line scan only catches lines of 30 or more characters that are not in a starter workspace and are not import lines. A reworded leak would pass it.
+- The number trace is a listing for review, not a proof. Numbers in the task design prose, such as file and site counts, trace to the task files rather than to `results/`.
+- Old SHAs remain in the `repo_commit` fields of the run summaries; `results/commit_map.txt` is needed to read them.

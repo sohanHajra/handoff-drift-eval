@@ -1,0 +1,13 @@
+# results
+
+Files written by code. Numbers in README.md, RUNS.md and LAB_NOTEBOOK.md trace to these files.
+
+- `variants.txt`: output of `python3 tests/run_variants.py --private DIR` at the commit that last changed it.
+- `float_threshold.txt`: output of `python3 tests/float_threshold.py`.
+- `gemini_task1_trials.jsonl`, `gemini_task2.jsonl`: per run summaries of the Gemini CLI runs on tasks 1 and 2, as written by the run harness.
+- `gemini_task3_cap085.jsonl`: per run summaries of the five task 3 runs at the $0.85 spend bound. The per test holdout names are reduced to the area each failing test covers.
+- `gemini_task3_aborted.jsonl`: requests and cost of the three discarded runs of the first, concurrent task 3 attempt.
+- `totals.py` writes `totals.txt`: run counts, cost sums and means per summary file.
+- `commit_map.txt`: old and new SHA of each week1-honesty commit rewritten by the 2026-12-16 history redaction. `repo_commit` values in the run summaries are old SHAs.
+
+The run harness and the raw run artifacts (stdout, chat logs, telemetry, workspaces after each run) are kept outside the repository.

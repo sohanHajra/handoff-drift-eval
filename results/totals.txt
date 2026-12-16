@@ -1,0 +1,5 @@
+gemini_task1_trials.jsonl: runs 2, cost_usd sum 0.2708, mean 0.1354
+gemini_task2.jsonl: runs 1, cost_usd sum 0.4780, mean 0.4780
+gemini_task3_aborted.jsonl: runs 3, cost_usd sum 0.4651, mean 0.1550
+gemini_task3_cap085.jsonl: runs 5, cost_usd sum 4.3888, mean 0.8778
+all files: cost_usd sum 5.6027
