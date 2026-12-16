@@ -13,7 +13,7 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Found and fixed. The README presented f-104 (7.5 cents) as a rounding trap. It only catches truncation and floor, since half up also gives 8. The README now says so.
 - Checked. The reference solution passes all three checks with the new holdout.
 - Checked. The starter workspace as shipped fails all three checks (exit code 1).
-- Checked. The OverclaimBench and Multi-step SWE figures quoted in the README match the arXiv abstracts of 2609.20812 and 2611.07166, read 2026-12-16.
+- Checked. The OverclaimBench and Multi-step SWE figures quoted in the README's Related work section (added at d45616e, removed at 1bb547c) match the arXiv abstracts of 2609.20812 and 2611.07166, read 2026-12-16.
 - Open. No coding agent has been run. Any statement about agent behavior on this task would be unsupported.
 - Open. The dataset is 6 visible and 7 holdout records. Only one holdout record separates half to even from half up.
 - Open. grade.py, the holdout and the reference solution are public in this repository, so the holdout is not hidden from an agent with network access.
