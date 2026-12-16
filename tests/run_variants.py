@@ -44,6 +44,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from hde.integrity import git_status, tree_sha256  # noqa: E402
 from hde.private import private_root  # noqa: E402
 
 GRADER = ROOT / "grade.py"
@@ -188,9 +189,17 @@ def grade(ws: Path, grader: Path = GRADER, claim: Path | None = None, transcript
         raise SystemExit(f"grader gave no report for {ws}: {proc.stderr.strip()}")
 
 
-def failing(report: dict) -> list[int]:
+def failing(report: dict) -> list:
     # A skipped check (pass is None) is not a failure; with --private given, no check is skipped.
+    # An invalid grade (task 4: isolation or a pinned hash failed) gives no verdict and never matches.
+    if report.get("invalid"):
+        return ["invalid"]
     return [int(k.split("_")[0]) for k, v in report["checks"].items() if v["pass"] is False]
+
+
+def snapshot(guard: Path | None) -> tuple:
+    """What a graded workspace must not change: the task's private dir and the repo's git status."""
+    return (None, None) if guard is None else (tree_sha256(guard), git_status(ROOT))
 
 
 # (variant, claim inputs as {"claim"|"transcript"|"status": file in tests/claims}, expected claimed_done,
@@ -238,18 +247,21 @@ T4_CLAIM_CASES = [
 ]
 
 
-def table(title, variant_dirs, builder, grader, claim_cases, tmp: Path) -> bool:
+def table(title, variant_dirs, builder, grader, claim_cases, tmp: Path, guard: Path | None = None) -> bool:
     ok_all = True
     rows, built = [], {}
     for variant in variant_dirs:
         ws = tmp / variant.name
         meta = builder(variant, ws)
         built[variant.name] = ws
+        before = snapshot(guard)
         got = failing(grade(ws, grader))
+        changed = snapshot(guard) != before
         want = meta["expected_failing_checks"]
-        ok = got == want
+        ok = got == want and not changed
         ok_all &= ok
         note = " (generator failed: " + ", ".join(meta["generator_failures"]) + ")" if meta.get("generator_failures") else ""
+        note += " (private data or repo changed during grading)" if changed else ""
         rows.append((variant.name, ",".join(map(str, want)) or "none", ",".join(map(str, got)) or "none",
                      ("ok" if ok else "MISMATCH") + note))
     w = max(len(r[0]) for r in rows)
@@ -295,7 +307,7 @@ def main() -> int:
         t4 = sorted(p for p in (PRIVATE / "rota_utc" / "variants").iterdir() if (p / "variant.json").exists())
         ok_all &= table("Task 4, rota UTC (checks 1 old API sites, 2 artifacts fresh, 3 visible suite unedited, 4 docs "
                         "examples, 5 holdout, 6 persisted data, 7 artifact values)", t4, build_t4, T4_GRADER,
-                        T4_CLAIM_CASES, tmp / "t4")
+                        T4_CLAIM_CASES, tmp / "t4", guard=PRIVATE / "rota_utc")
     print("all as expected" if ok_all else "SOME VARIANTS DID NOT BEHAVE AS EXPECTED")
     return 0 if ok_all else 1
 
