@@ -1,0 +1,6 @@
+{
+  "rules": [
+    {"name": "economy", "rate_fn": "quote", "kwargs": {}},
+    {"name": "overnight", "rate_fn": "quote", "kwargs": {"express": true}}
+  ]
+}
