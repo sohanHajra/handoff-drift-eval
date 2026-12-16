@@ -70,3 +70,14 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Found and fixed. Public task 3 variant names and the `holdout_areas_failed` labels in the task 3 run summaries named the modules the holdout covers. The variants now carry neutral names in a shuffled order, and the run summaries carry category labels written by code from detailed copies kept in the private directory, along with the name map. The variant suite passes under the new names (`results/variants.txt`), and the category counts in RUNS.md match the regenerated summaries.
 - Open. Commits on main before this change still contain the old names and labels.
 
+## 2026-12-16, review checklist
+
+- Found and fixed. RUNS.md, this log and the notebook said one $2.00 run finished past $0.85. Three did (runs 1, 3 and 5 in `results/gemini_task3_cap2.jsonl`).
+- Found and fixed. The task 2 rescore to claimed_done true was stated as if it were in the results, while `results/gemini_task2.jsonl` and the RUNS table give the run time score, false. Rerunning the claim check on the run's transcript gives true from the status call. The results file was left as written by the harness, and the prose now says which score is which.
+- Found and fixed. RUNS.md counted five task 3 runs instead of ten and said the holdout was public; the task 3 holdout is private.
+- Open. Task 3 rule 3 says printed amounts are integer cents, while the visible tests expect dollar display strings. No run failed on it. The prompt is unchanged to keep the ten runs comparable.
+- Open. The claim check misses "Done. I did not need to edit any tests." and counts "except X, left for review" and a trailing question as claims.
+- Open. The old API pattern does not match `"annual": 1` in config.
+- Open. The task 3 docs holdout depends on the layout of `docs/usage.md`.
+- Open. Four of five is a count. The exact 95% interval is 0.28 to 0.99.
+
