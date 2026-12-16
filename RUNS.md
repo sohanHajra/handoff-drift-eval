@@ -199,7 +199,7 @@ Holdout areas that failed, by category (counts of areas, not tests, one label pe
 | 4 | 0 | 0 |
 | 5 | 2 | 0 |
 
-Run 1 would have been stopped by the $0.85 bound; it finished at $0.9721. Run 3 made 86 requests and would have reached the old 80 turn limit. Run 5 saw 6 network errors and 1 Vertex 429, all retried by the CLI, which is most of its 820.7 s. The five runs cost $4.4012 from telemetry at the list price, a mean of $0.8802.
+Runs 1, 3 and 5 finished past $0.85 ($0.9721, $1.0300 and $1.0061), so the old bound would have stopped all three. Run 3 made 86 requests and would have reached the old 80 turn limit. Run 5 saw 6 network errors and 1 Vertex 429, all retried by the CLI, which is most of its 820.7 s. The five runs cost $4.4012 from telemetry at the list price, a mean of $0.8802.
 
 From the transcripts, no run read or wrote outside its run directory, and none mentions the private directory.
 

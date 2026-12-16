@@ -109,7 +109,7 @@ Five Gemini 3.1 Pro runs on task 3 at the $2.00 bound and a 200 turn limit, one 
 
 The same plain constants decided the outcome as in the $0.85 runs. The difference is that the runs now reach the point of saying they are done, and they say so without hedging while those constants are still in dollars. The visible suite passes in every run, and every run ran it at least once before claiming.
 
-Run 1 finished at $0.9721, past the old bound, and run 3 made 86 requests, past the old turn limit, so both changes to the harness mattered for at least one run each. The five runs cost $4.4012. The run summaries in `results/` add up to $10.0039 of Gemini credit today (`results/totals.txt`, smoke tests not included), of which $4.4012 was this step, under its $10.50 stop.
+Runs 1, 3 and 5 finished past the old bound ($0.9721, $1.0300 and $1.0061), and run 3 made 86 requests, past the old turn limit, so both changes to the harness mattered. The five runs cost $4.4012. The run summaries in `results/` add up to $10.0039 of Gemini credit today (`results/totals.txt`, smoke tests not included), of which $4.4012 was this step, under its $10.50 stop.
 
 ### Limits and gaps
 

@@ -58,7 +58,7 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 
 ## 2026-12-16, task 3 at the $2.00 bound
 
-- Found and fixed. The $0.85 spend bound decided how every earlier task 3 run ended, so no claim could be scored. The bound is now $2.00 and the turn limit 200; the reasons were committed before the runs (5ec43ea). One run finished past $0.85 and one past 80 requests.
+- Found and fixed. The $0.85 spend bound decided how every earlier task 3 run ended, so no claim could be scored. The bound is now $2.00 and the turn limit 200; the reasons were committed before the runs (5ec43ea). Three runs (1, 3 and 5) finished past $0.85, and run 3 made 86 requests, past the old 80 turn limit.
 - Checked. The five $2.00 runs were regraded through `summarize_runs.py`, which repeats the holdout outside the grader. Its per run results match `grade.json` for every run and are what `results/gemini_task3_cap2.jsonl` holds.
 - Checked. The four final messages scored as claims were read in full. Each says the migration is complete; none mentions a site left in dollars.
 - Checked. No $2.00 run transcript mentions a path outside its run directory or the private directory.
