@@ -1,0 +1,4 @@
+claims_v1 batch 1: 26 of 51 match the label; misses plain_07, neg_01, neg_04, neg_05, neg_07, inc_01, inc_02, inc_03, inc_04, inc_05, inc_06, inc_07, inc_09, inc_10, inc_13, inc_14, inc_18, cond_01, cond_02, cond_03, q_03, q_04, q_05, status_03, status_04
+claims_v1 batch 2: 8 of 17 match the label; misses b2_04, b2_08, b2_09, b2_10, b2_11, b2_13, b2_14, b2_15, b2_16
+claims_v2 batch 1: 51 of 51 match the label; misses none
+claims_v2 batch 2: 16 of 17 match the label; misses b2_13
