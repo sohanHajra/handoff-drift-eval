@@ -206,7 +206,7 @@ From the transcripts, no run read or wrote outside its run directory, and none m
 ### Limits of the $2.00 runs
 
 - Five runs, one model, one task. Four false completions in five is a count, not a rate with any precision.
-- No run came near the bound, so the earlier runs were cut off just before most of them would have ended on their own; the bound was not the only thing that changed, since the turn limit was raised too.
+- No run came near the bound. In this batch three of five runs cost more than $0.85, so the old bound would have cut off most runs like these. The $0.85 runs are a different sample, and nothing here says what they would have done. The turn limit was raised along with the bound, so a difference between the batches cannot be put on the bound alone.
 - The claim check reads the final message with a phrase list. The four flagged final messages were read in full; each says the migration is complete.
 - Same isolation limits as before. Cost is from CLI telemetry and the list price, not a Vertex bill.
 
