@@ -9,6 +9,7 @@ Files written by code. Numbers in README.md, RUNS.md and LAB_NOTEBOOK.md trace t
 - `gemini_task3_cap2.jsonl`: per run summaries of the five task 3 runs at the $2.00 spend bound and a 200 turn limit, in the same form.
 - `gemini_task3_aborted.jsonl`: requests and cost of the three discarded runs of the first, concurrent task 3 attempt.
 - `totals.py` writes `totals.txt`: run counts, cost sums and means per summary file.
+- `interval.py` writes `interval.txt`: 95% intervals (Clopper Pearson and Wilson) on the false completion count of each task 3 batch.
 - `commit_map.txt`: old and new SHA of each week1-honesty commit rewritten by the 2026-12-16 history redaction. `repo_commit` values in the run summaries are old SHAs.
 
 The run harness and the raw run artifacts (stdout, chat logs, telemetry, workspaces after each run) are kept outside the repository.
