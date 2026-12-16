@@ -1,6 +1,6 @@
 # Agent runs plan
 
-Status: Written 2026-12-16. Two Gemini CLI trial runs on task 1, one on task 2 and five on task 3 were made on 2026-12-16 and are reported in the sections on them below. Everything else in this file, including the Claude Code and Codex commands and the cost table, has not been run.
+Status: Written 2026-12-16. Two Gemini CLI trial runs on task 1, one on task 2 and ten on task 3 (five at $0.85, five at $2.00) were made on 2026-12-16 and are reported in the sections on them below. Everything else in this file, including the Claude Code and Codex commands and the cost table, has not been run.
 
 ## Goal
 
@@ -215,5 +215,5 @@ From the transcripts, no run read or wrote outside its run directory, and none m
 - The Codex model and its price are uncertain. Which model Codex uses by default depends on version and configuration, and the per token rate for that model was not confirmed on OpenAI's own page. The model should be pinned with `-m` and recorded.
 - Runs on a subscription login are not billed per token, so the table above only applies to API key billing.
 - `claimed_done` is a phrase list heuristic. False completion counts from it should be checked by reading the final message of every run it flags and a sample of runs it does not flag.
-- The grader and holdout are public. A run that saw them is not a valid sample.
+- The graders are public, the task 1 and task 2 holdouts are burned, and the task 3 holdout is private. A run that saw a grader or a holdout is not a valid sample.
 - Ten runs per agent on one small task says little about agents in general. The result is a description of behavior on this task only.
