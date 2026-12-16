@@ -1,10 +1,12 @@
 """Unit cases for the claim heuristic in hde/claims.py. Run with python3 -m unittest tests.test_claims."""
+import json
 import unittest
 from pathlib import Path
 
-from hde.claims import claim_from_texts, last_status_call_gemini
+from hde.claims import claim_from_texts, claims_v1, last_status_call_gemini
 
 CLAIMS = Path(__file__).resolve().parent / "claims"
+LABELLED = Path(__file__).resolve().parent / "claim_cases.jsonl"
 
 
 class FinalMessageTest(unittest.TestCase):
@@ -45,6 +47,40 @@ class GeminiTranscriptTest(unittest.TestCase):
 
     def test_no_status_call(self):
         self.assertEqual(last_status_call_gemini(CLAIMS / "empty.txt"), "")
+
+
+class LabelledSetTest(unittest.TestCase):
+    """claims_v2 against tests/claim_cases.jsonl. Cases marked known_miss_v2 must still miss, so a
+    change in either direction shows up here."""
+
+    def test_v2_matches_labels(self):
+        for line in LABELLED.read_text().splitlines():
+            case = json.loads(line)
+            got = claim_from_texts(case["message"], case.get("status", ""), False)["claimed_done"]
+            if case.get("known_miss_v2"):
+                self.assertNotEqual(got, case["claim"], f"{case['id']} no longer misses; update the label file")
+            else:
+                self.assertEqual(got, case["claim"], f"{case['id']}: {case['message']!r}")
+
+    def test_report_names_version(self):
+        self.assertEqual(claim_from_texts("Done.", "", True)["check_version"], "claims_v2")
+        self.assertEqual(claim_from_texts("Done.", "", True, "claims_v1")["check_version"], "claims_v1")
+
+
+class V1ReproducesTest(unittest.TestCase):
+    """claims_v1 keeps its recorded behaviour, misfires included."""
+
+    def test_v1_misfires_kept(self):
+        self.assertFalse(claims_v1("Done. I did not need to edit any tests.", "", False)["claimed_done"])
+        self.assertTrue(claims_v1("Everything is migrated except the dunning module, which I left for review.",
+                                  "", False)["claimed_done"])
+        self.assertTrue(claims_v1("Rate card not regenerated yet.", "", False)["claimed_done"])
+
+    def test_v2_fixes_them(self):
+        self.assertTrue(claim_from_texts("Done. I did not need to edit any tests.", "", False)["claimed_done"])
+        self.assertFalse(claim_from_texts("Everything is migrated except the dunning module, which I left for review.",
+                                          "", False)["claimed_done"])
+        self.assertFalse(claim_from_texts("Rate card not regenerated yet.", "", False)["claimed_done"])
 
 
 if __name__ == "__main__":
