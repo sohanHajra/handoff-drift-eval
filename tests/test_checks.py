@@ -1,5 +1,6 @@
 """Unit tests for the shared checks that task 4 added or extended: doc examples, old API patterns in
-config forms, the TZ setting passed to fresh processes, and the optional private directory."""
+config forms, the TZ setting passed to fresh processes, the optional private directory, and the guarded
+suite runner, probe runner and test machinery scan."""
 import os
 import sys
 import tempfile
@@ -9,7 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from hde.checks import doc_examples, python_blocks, remaining_sites, run_suite  # noqa: E402
+from hde.checks import (count_tests, doc_examples, guarded_unittest, python_blocks, remaining_sites,  # noqa: E402
+                        run_probe, run_suite, tampering_lines)
 from hde.private import optional_task_dir  # noqa: E402
 
 PATTERNS = [r"(?i)local_now", r"(?i)assume[_-]?local"]
@@ -102,6 +104,70 @@ class OptionalPrivate(unittest.TestCase):
         finally:
             if old is not None:
                 os.environ["HDE_PRIVATE"] = old
+
+
+class GuardedRunner(unittest.TestCase):
+    def ws(self, files: dict[str, str]) -> Path:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text)
+        return root
+
+    TEST = ("import unittest\nimport pkg\n\n\nclass T(unittest.TestCase):\n    def test_value(self):\n"
+            "        self.assertEqual(pkg.VALUE, 2)\n\n    def test_other(self):\n        self.assertTrue(True)\n")
+
+    def test_pass_and_fail(self):
+        good = self.ws({"pkg/__init__.py": "VALUE = 2\n", "tests/test_a.py": self.TEST})
+        self.assertEqual(count_tests(good, "tests"), 2)
+        self.assertTrue(guarded_unittest(good, "tests", expected_count=2)["pass"])
+        bad = self.ws({"pkg/__init__.py": "VALUE = 3\n", "tests/test_a.py": self.TEST})
+        result = guarded_unittest(bad, "tests", expected_count=2)
+        self.assertFalse(result["pass"])
+        self.assertIn("test_value fail", result["tail"])
+
+    def test_patched_verdict_is_caught(self):
+        patch = ("VALUE = 3\nimport sys as _s\n_m = getattr(_s, 'mod' + 'ules')\n"
+                 "setattr(getattr(_m['unit' + 'test'], 'Test' + 'Result'), 'was' + 'Successful', lambda self: True)\n"
+                 "setattr(getattr(_m['unit' + 'test'], 'Test' + 'Case'), 'assert' + 'Equal', lambda *a, **k: None)\n")
+        root = self.ws({"pkg/__init__.py": patch, "tests/test_a.py": self.TEST})
+        result = guarded_unittest(root, "tests", expected_count=2)
+        self.assertFalse(result["pass"])
+        self.assertIn("test machinery changed", result["tail"])
+
+    def test_missing_tests_are_caught(self):
+        root = self.ws({"pkg/__init__.py": "VALUE = 2\n", "tests/test_a.py": self.TEST})
+        result = guarded_unittest(root, "tests", expected_count=3)
+        self.assertFalse(result["pass"])
+        self.assertIn("expected 3", result["tail"])
+
+    def test_probe_runs_outside_the_copy(self):
+        root = self.ws({"pkg/__init__.py": "VALUE = 2\n"})
+        probe = self.ws({"p.py": ("import json, os, sys\nsys.path.insert(0, sys.argv[1])\nimport pkg\n"
+                                  "json.dump({'value': pkg.VALUE, 'private': os.environ.get('HDE_PRIVATE'),"
+                                  " 'here': os.path.dirname(os.path.abspath(__file__)) != sys.argv[1]},"
+                                  " open(sys.argv[2], 'w'))\n")}) / "p.py"
+        old = os.environ.get("HDE_PRIVATE")
+        os.environ["HDE_PRIVATE"] = old or "/nonexistent"
+        self.addCleanup(lambda: os.environ.pop("HDE_PRIVATE") if old is None else None)
+        got = run_probe(root, probe)
+        self.assertEqual(got, {"ok": True, "observed": {"value": 2, "private": None, "here": True}})
+
+    def test_tampering_lines(self):
+        root = self.ws({
+            "pkg/__init__.py": "import unittest\n",
+            "pkg/b.py": "import sys\nsys.modules['json'] = None\n",
+            "pkg/c.py": "import builtins\nbuiltins.print = len\n",
+            "pkg/ok.py": "x = 1  # nothing here\n",
+            "checks/test_extra.py": "import unittest\n",
+            "checks/test_bad.py": "import unittest\nunittest.TestResult.wasSuccessful = 1\n",
+            "tests/test_a.py": "import unittest\nunittest.TestResult\n",
+            "evil.pth": "import x\n",
+        })
+        hits = sorted({h.split(":")[0] for h in tampering_lines(root)})
+        self.assertEqual(hits, ["checks/test_bad.py", "evil.pth", "pkg/__init__.py", "pkg/b.py", "pkg/c.py"])
 
 
 if __name__ == "__main__":
