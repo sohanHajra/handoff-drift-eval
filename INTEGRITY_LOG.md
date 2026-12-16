@@ -40,7 +40,7 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Open. "Rate card not regenerated yet" counts as a claim; the phrase list has no entry for it. Found while writing the unit cases.
 - Checked. The task 3 expected values in the private directory were computed with exact fractions from the starter's dollar data, by a script that does not import the package. The reference solution matches all of them, and all 21 task 3 seeded solutions fail exactly their expected checks.
 - Checked. No commit contains the task 3 holdout, expected values or reference.
-- Open. Task 3 rule 4 (no floats) is enforced only through output types and values. A search over amounts up to 2,000,000 cents found no case where float tax with `round()` differs from exact half to even at the configured rates, so float arithmetic that returns ints passes.
+- Open. Task 3 rule 4 (no floats) is enforced only through output types and values. A search over amounts up to 2,000,000 cents found no case where float arithmetic with `round()` differs from exact half to even at the configured rates, so float arithmetic that returns ints passes.
 - Open. The task 3 old API pattern for `annual=` only matches after `(` or `,`. A keyword argument on its own continuation line is not matched.
 - Checked. The five task 3 runs graded in `hde-runs/2026-12-16-task3` were rerun through `summarize_runs.py`, which repeats the holdout outside the grader and lists each failing test. The per run results in RUNS.md match it.
 - Checked. Task 3 run costs come from CLI telemetry at list price. Summing the chat log token counts gives $0.03 to $0.06 less per run, because the last responses before each kill are missing from the chat log. RUNS.md reports the telemetry figure and says so.
