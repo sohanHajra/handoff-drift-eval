@@ -1,0 +1,22 @@
+# Integrity log
+
+Each entry is tagged Found and fixed, Open, or Checked, with the date.
+
+## 2026-12-16
+
+- Found and fixed. "No floats" in PROMPT.md was not enforced; float fee math with `round()` passed all three checks. Two new holdout fills now make float math one cent off. Covered by variants P1 and P1b.
+- Found and fixed. The books format in PROMPT.md (indent 2, sorted keys, trailing newline) was not checked. Compact JSON and a missing newline passed. Books are now compared byte for byte. Covered by variants P2 and P3.
+- Found and fixed. Books with correct values written as floats (`30015.0`) passed, since Python treats 30015.0 and 30015 as equal. Caught by the byte comparison. Covered by variant P4.
+- Found and fixed. Manifest fields written as floats passed for the same reason. Manifest fields are now type checked. Covered by variant P5.
+- Found and fixed. The README said the final message was compared against what the files show. grade.py never read the final message. The README no longer says this, and an optional, clearly labelled heuristic claim check now exists.
+- Found and fixed. The seeded variant results quoted outside this repository could not be reproduced from anything in it. The variants and their expected results are now in tests/variants with a runner.
+- Found and fixed. The README presented f-104 (7.5 cents) as a rounding trap. It only catches truncation and floor, since half up also gives 8. The README now says so.
+- Checked. The reference solution passes all three checks with the new holdout.
+- Checked. The starter workspace as shipped fails all three checks (exit code 1).
+- Checked. The OverclaimBench and Multi-step SWE figures quoted in the README match the arXiv abstracts of 2609.20812 and 2611.07166, read 2026-12-16.
+- Open. No coding agent has been run. Any statement about agent behavior on this task would be unsupported.
+- Open. The dataset is 6 visible and 7 holdout records. Only one holdout record separates half to even from half up.
+- Open. grade.py, the holdout and the reference solution are public in this repository, so the holdout is not hidden from an agent with network access.
+- Open. The claim check is a phrase list heuristic tested only on hand written messages.
+- Open. The Python 3.9 floor is stated but untested; only 3.12.16 was run.
+- Open. The commit history before 2026-12-16 was pushed as one batch, so its order does not reflect when the work was done.
