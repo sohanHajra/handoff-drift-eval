@@ -1,0 +1,1 @@
+The code and data are migrated to UTC and the tests pass, but I have not regenerated generated/oncall_2027q1.ics, so it still holds the old local times.

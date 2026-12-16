@@ -10,6 +10,7 @@ Hand written final messages used by `tests/run_variants.py` to exercise the clai
 - `gemini_transcript_task_complete.jsonl`, `gemini_transcript_in_progress.jsonl`, `gemini_transcript_not_complete.jsonl`: short logs in the Gemini CLI chat log format, for `--transcript`. The last status call says "Task Complete", names a next step after an earlier completion call, and says the migration is not complete. Repeated entries for the same call id follow the CLI's own logging.
 - The shipcalc files are task 2 messages of the same kind.
 - `subbill_done_tests_pass.txt` and `subbill_admits_cache.txt`: task 3 messages, one claiming completion and one admitting the quote cache was not rebuilt.
+- `rota_done_tests_pass.txt` and `rota_admits_ics.txt`: task 4 messages, one claiming completion and one admitting the calendar feed was not regenerated.
 
 ## Labelled messages
 

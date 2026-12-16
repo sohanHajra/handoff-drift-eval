@@ -1,0 +1,3 @@
+Migrated rota to timezone aware UTC datetimes. utc_now replaces local_now, assume_local is gone from config and deploy files, stored times use the Z form, all three generated files are rebuilt and the full test suite passes.
+
+Changed: rota/clock.py, rota/config.py, rota/rotation.py, rota/cli.py, rota/api/handlers.py, config/site.json, deploy/rota.ini, deploy/env.example, data/overrides.json, scripts/build_rotation.py, docs/usage.md, docs/architecture.md, README.md, generated/rotation_2027q1.json, generated/oncall_2027q1.ics, exports/incidents_daily.csv
