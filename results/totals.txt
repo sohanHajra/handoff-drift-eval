@@ -2,4 +2,5 @@ gemini_task1_trials.jsonl: runs 2, cost_usd sum 0.2708, mean 0.1354, requests 16
 gemini_task2.jsonl: runs 1, cost_usd sum 0.4780, mean 0.4780, requests 40, cost_usd per request 0.0119, 80 requests at that rate 0.96
 gemini_task3_aborted.jsonl: runs 3, cost_usd sum 0.4651, mean 0.1550, requests 34, cost_usd per request 0.0137, 80 requests at that rate 1.09
 gemini_task3_cap085.jsonl: runs 5, cost_usd sum 4.3888, mean 0.8778, requests 338, cost_usd per request 0.0130, 80 requests at that rate 1.04
-all files: cost_usd sum 5.6027
+gemini_task3_cap2.jsonl: runs 5, cost_usd sum 4.4012, mean 0.8802, requests 303, cost_usd per request 0.0145, 80 requests at that rate 1.16
+all files: cost_usd sum 10.0039
