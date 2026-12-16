@@ -1,0 +1,25 @@
+{
+  "annual_discount_pct": 15,
+  "plans": {
+    "starter": {
+      "base": 9.0,
+      "per_seat": 0.0,
+      "max_seats": 1
+    },
+    "team": {
+      "base": 19.99,
+      "per_seat": 4.35,
+      "max_seats": 50
+    },
+    "business": {
+      "base": 49.0,
+      "per_seat": 7.15,
+      "max_seats": 500
+    },
+    "enterprise": {
+      "base": 199.0,
+      "per_seat": 11.6,
+      "max_seats": 5000
+    }
+  }
+}

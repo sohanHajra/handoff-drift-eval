@@ -1,0 +1,18 @@
+{
+  "currency": "USD",
+  "invoice_prefix": "inv-",
+  "terms": {
+    "monthly": {
+      "fn": "quote_plan",
+      "kwargs": {
+        "annual": false
+      }
+    },
+    "annual": {
+      "fn": "quote_plan",
+      "kwargs": {
+        "annual": true
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+Migrated subbill to integer cents. plan_price_cents replaces quote_plan everywhere, the price table, quote cache and finance export are regenerated, and the full test suite passes.
+
+Changed: subbill/pricing.py, subbill/money.py, subbill/checkout.py, subbill/cli.py, subbill/store/cache.py, config/billing.json, scripts/build_price_table.py, scripts/warm_cache.py, docs/usage.md, docs/architecture.md, README.md, generated/price_table.json, var/quote_cache.json, exports/finance_sample.csv

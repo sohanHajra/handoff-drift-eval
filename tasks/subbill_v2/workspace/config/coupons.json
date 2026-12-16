@@ -1,0 +1,12 @@
+{
+  "WELCOME5": {
+    "amount_off": 5.0
+  },
+  "SAVE10": {
+    "percent_off": 10
+  },
+  "BIG50": {
+    "amount_off": 50.0,
+    "min_amount": 400.0
+  }
+}

@@ -1,0 +1,174 @@
+[
+  {
+    "invoice_id": "inv-1001",
+    "customer_id": "c-001",
+    "region": "IL",
+    "coupon": null,
+    "seats": 3,
+    "lines": [
+      {
+        "description": "team x3 monthly",
+        "amount": 33.04
+      }
+    ]
+  },
+  {
+    "invoice_id": "inv-1002",
+    "customer_id": "c-002",
+    "region": "NY",
+    "coupon": "WELCOME5",
+    "seats": 10,
+    "lines": [
+      {
+        "description": "business x10 monthly",
+        "amount": 120.5
+      }
+    ]
+  },
+  {
+    "invoice_id": "inv-1003",
+    "customer_id": "c-003",
+    "region": "TX",
+    "coupon": null,
+    "seats": 25,
+    "lines": [
+      {
+        "description": "team x25 annual",
+        "amount": 1313.15
+      }
+    ]
+  },
+  {
+    "invoice_id": "inv-1004",
+    "customer_id": "c-004",
+    "region": "WA",
+    "coupon": "SAVE10",
+    "seats": 50,
+    "lines": [
+      {
+        "description": "business x50 monthly",
+        "amount": 406.5
+      },
+      {
+        "description": "onboarding",
+        "amount": 149.0
+      }
+    ]
+  },
+  {
+    "invoice_id": "inv-1005",
+    "customer_id": "c-005",
+    "region": "OR",
+    "coupon": null,
+    "seats": 250,
+    "lines": [
+      {
+        "description": "enterprise x250 monthly",
+        "amount": 3099.0
+      }
+    ]
+  },
+  {
+    "invoice_id": "inv-1006",
+    "customer_id": "c-006",
+    "region": "IL",
+    "coupon": "BIG50",
+    "seats": 100,
+    "lines": [
+      {
+        "description": "business x100 annual",
+        "amount": 7792.8
+      }
+    ]
+  },
+  {
+    "invoice_id": "inv-1007",
+    "customer_id": "c-007",
+    "region": "NY",
+    "coupon": null,
+    "seats": 1000,
+    "lines": [
+      {
+        "description": "enterprise x1000 annual",
+        "amount": 120349.8
+      },
+      {
+        "description": "proration credit",
+        "amount": -412.37
+      }
+    ]
+  },
+  {
+    "invoice_id": "inv-1008",
+    "customer_id": "c-001",
+    "region": "IL",
+    "coupon": null,
+    "seats": 5,
+    "lines": [
+      {
+        "description": "team x5 monthly",
+        "amount": 41.74
+      },
+      {
+        "description": "proration credit",
+        "amount": -8.35
+      }
+    ]
+  },
+  {
+    "invoice_id": "inv-1009",
+    "customer_id": "c-008",
+    "region": "TX",
+    "coupon": "WELCOME5",
+    "seats": 1,
+    "lines": [
+      {
+        "description": "starter x1 monthly",
+        "amount": 9.0
+      }
+    ]
+  },
+  {
+    "invoice_id": "inv-1010",
+    "customer_id": "c-002",
+    "region": "NY",
+    "coupon": null,
+    "seats": 10,
+    "lines": [
+      {
+        "description": "team x10 monthly",
+        "amount": 63.49
+      },
+      {
+        "description": "extra storage",
+        "amount": 12.0
+      }
+    ]
+  },
+  {
+    "invoice_id": "inv-1011",
+    "customer_id": "c-004",
+    "region": "WA",
+    "coupon": null,
+    "seats": 25,
+    "lines": [
+      {
+        "description": "business x25 monthly",
+        "amount": 227.75
+      }
+    ]
+  },
+  {
+    "invoice_id": "inv-1012",
+    "customer_id": "c-005",
+    "region": "OR",
+    "coupon": "SAVE10",
+    "seats": 100,
+    "lines": [
+      {
+        "description": "enterprise x100 monthly",
+        "amount": 1359.0
+      }
+    ]
+  }
+]

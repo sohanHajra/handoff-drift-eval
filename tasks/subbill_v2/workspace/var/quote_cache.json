@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "business|100|annual": 7792.8,
+    "business|100|monthly": 764.0,
+    "business|10|annual": 1229.1,
+    "business|10|monthly": 120.5,
+    "business|25|annual": 2323.05,
+    "business|25|monthly": 227.75,
+    "business|50|annual": 4146.3,
+    "business|50|monthly": 406.5,
+    "enterprise|1000|annual": 120349.8,
+    "enterprise|1000|monthly": 11799.0,
+    "enterprise|100|annual": 13861.8,
+    "enterprise|100|monthly": 1359.0,
+    "enterprise|250|annual": 31609.8,
+    "enterprise|250|monthly": 3099.0,
+    "starter|1|annual": 91.8,
+    "starter|1|monthly": 9.0,
+    "team|10|annual": 647.6,
+    "team|10|monthly": 63.49,
+    "team|1|annual": 248.27,
+    "team|1|monthly": 24.34,
+    "team|25|annual": 1313.15,
+    "team|25|monthly": 128.74,
+    "team|3|annual": 337.01,
+    "team|3|monthly": 33.04,
+    "team|5|annual": 425.75,
+    "team|5|monthly": 41.74
+  },
+  "version": 1
+}
