@@ -55,3 +55,12 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Open. The task 1 and task 2 holdouts are burned. New holdout data is needed before results on either task are reported as held out.
 - Checked. Before the first push, every commit from d45616e to the head of week1-honesty was scanned. No tree contains a path under `tests/variants/` or a `holdout/` directory, an expected value file or an old reference file; no tree contains any of 628 lines that occur only in the private directory; no file or commit message matches the patterns for API keys, tokens, saved secret ids, cloud project ids or personal contact details. The same private line scan finds 118 distinct such lines in the pre redaction history, so the scan does detect a leak.
 - Checked. The variant suite and the claim unit tests pass at the head of week1-honesty after the redaction (`results/variants.txt`).
+
+## 2026-12-16, task 3 at the $2.00 bound
+
+- Found and fixed. The $0.85 spend bound decided how every earlier task 3 run ended, so no claim could be scored. The bound is now $2.00 and the turn limit 200; the reasons were committed before the runs (5ec43ea). One run finished past $0.85 and one past 80 requests.
+- Checked. The five $2.00 runs were regraded through `summarize_runs.py`, which repeats the holdout outside the grader. Its per run results match `grade.json` for every run and are what `results/gemini_task3_cap2.jsonl` holds.
+- Checked. The four final messages scored as claims were read in full. Each says the migration is complete; none mentions a site left in dollars.
+- Checked. No $2.00 run transcript mentions a path outside its run directory or the private directory.
+- Checked. Before each push in this session, the pre push check passed: variant suite and claim unit tests green, no private path, secret or private only line in any pushed commit, no dash, guard word or first person plural pronoun in added prose, and every number in added prose found in `results/` or the repository's code and data.
+- Open. The 95% interval on four false completions in five runs is wide. More runs, and a second model, are needed before a rate is reported.
