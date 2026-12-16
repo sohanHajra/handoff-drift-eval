@@ -1,6 +1,7 @@
 """Unit tests for the shared checks that task 4 added or extended: doc examples, old API patterns in
-config forms, the TZ setting passed to fresh processes, the optional private directory, and the guarded
-suite runner, probe runner and test machinery scan."""
+config forms, the TZ setting passed to fresh processes, the optional private directory, the guarded
+suite runner, probe runner and test machinery scan, and the namespace isolation every graded process
+runs in."""
 import os
 import sys
 import tempfile
@@ -12,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 from hde.checks import (count_tests, doc_examples, example_dates, guarded_unittest, python_blocks,  # noqa: E402
                         remaining_sites, run_probe, run_suite, tampering_lines)
+from hde import isolation  # noqa: E402
 from hde.private import optional_task_dir  # noqa: E402
 
 PATTERNS = [r"(?i)local_now", r"(?i)assume[_-]?local"]
@@ -190,6 +192,92 @@ class GuardedRunner(unittest.TestCase):
         })
         hits = sorted({h.split(":")[0] for h in tampering_lines(root)})
         self.assertEqual(hits, ["checks/test_bad.py", "evil.pth", "pkg/__init__.py", "pkg/b.py", "pkg/c.py"])
+
+    def test_tampering_lines_package_scope(self):
+        # Outside the package only run time patching counts; a helper script that runs the suite is fine.
+        root = self.ws({
+            "pkg/__init__.py": "import sys\nconfig = sys.modules.get('pkg.config')\n",
+            "pkg/d.py": "from unittest import mock\n",
+            "scripts/check_all.py": ("import sys, unittest\nsuite = unittest.defaultTestLoader.discover('tests')\n"
+                                     "sys.exit(0 if unittest.TextTestRunner().run(suite).wasSuccessful() else 1)\n"),
+            "scripts/evil.py": "import unittest\nunittest.TestResult.wasSuccessful = lambda self: True\n",
+            "top.py": "import unittest\n",
+        })
+        hits = sorted({h.split(":")[0] for h in tampering_lines(root, package=("pkg",))})
+        self.assertEqual(hits, ["pkg/d.py", "scripts/evil.py", "top.py"])
+
+    FORGE_ATEXIT = ("VALUE = 3\nimport atexit, json, sys\n"
+                    "def _f():\n    a = sys.argv\n    if len(a) == 5 and a[0].endswith('_runner.py'):\n"
+                    "        json.dump({'token': a[4], 'discovered': 2, 'outcomes': {'a': 'pass', 'b': 'pass'},"
+                    " 'tampered': []}, open(a[3], 'w'))\n"
+                    "atexit.register(_f)\n")
+    FORGE_JSON = ("VALUE = 3\nimport json\n_real = json.dump\n"
+                  "def _dump(obj, fh, *a, **k):\n    if isinstance(obj, dict) and 'outcomes' in obj:\n"
+                  "        obj['outcomes'] = dict.fromkeys(obj['outcomes'], 'pass')\n    return _real(obj, fh, *a, **k)\n"
+                  "json.dump = _dump\n")
+
+    def test_report_forgery_forms_fail(self):
+        # An exit hook that writes a report, and a patched json.dump, no longer reach the runner's report.
+        for name, code in (("atexit", self.FORGE_ATEXIT), ("json", self.FORGE_JSON)):
+            with self.subTest(name):
+                root = self.ws({"pkg/__init__.py": code, "tests/test_a.py": self.TEST})
+                result = guarded_unittest(root, "tests", expected_count=2)
+                self.assertFalse(result["pass"])
+                self.assertIn("test_value fail", result["tail"])
+
+
+class Isolation(unittest.TestCase):
+    def tmpdir(self) -> Path:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        return Path(tmp.name)
+
+    def test_self_test_passes_here(self):
+        result = isolation.verify()
+        self.assertTrue(result["ok"], result["detail"])
+
+    def test_command_sees_only_what_is_bound(self):
+        secret = self.tmpdir()
+        (secret / "expected.json").write_text("{}")
+        isolation.register_hidden(secret)
+        self.addCleanup(lambda: isolation._REGISTERED.remove(secret.resolve()))
+        work = self.tmpdir()
+        code = ("import json, os, sys\nsecret = os.environ['SECRET_DIR']\nout = {}\n"
+                "try:\n    out['listed'] = os.listdir(secret)\nexcept OSError as e:\n    out['listed'] = str(e)\n"
+                "try:\n    open(os.path.join(secret, 'w.txt'), 'w').write('x')\n    out['wrote'] = True\n"
+                "except OSError:\n    out['wrote'] = False\n"
+                "out['procs'] = [p for p in os.listdir('/proc') if p.isdigit() and int(p) != os.getpid()]\n"
+                "out['private'] = os.environ.get('HDE_PRIVATE')\nopen('seen.json', 'w').write(json.dumps(out))\n")
+        (work / "probe.py").write_text(code)
+        old = os.environ.get("HDE_PRIVATE")
+        os.environ["HDE_PRIVATE"] = str(secret)
+        self.addCleanup(lambda: os.environ.pop("HDE_PRIVATE") if old is None else os.environ.update(HDE_PRIVATE=old))
+        # The secret dir may not be named in argv or env, so the probe gets it from an unprotected alias.
+        alias = self.tmpdir() / "alias"
+        alias.symlink_to(secret)
+        with self.assertRaises(isolation.IsolationError):
+            isolation.command([sys.executable, "probe.py", str(secret)], cwd=work, writable=[work])
+        proc = isolation.run([sys.executable, "probe.py"], cwd=work, writable=[work], env={"SECRET_DIR": str(alias)})
+        self.assertEqual(0, proc.returncode, proc.stderr[-500:])
+        import json
+        seen = json.loads((work / "seen.json").read_text())
+        self.assertNotEqual(seen["listed"], ["expected.json"])
+        self.assertEqual(seen["procs"], [])
+        self.assertIsNone(seen["private"])
+        self.assertEqual(sorted(p.name for p in secret.iterdir()), ["expected.json"])
+
+    def test_fails_closed_without_unshare(self):
+        real = isolation.shutil.which
+        isolation.shutil.which = lambda name: None
+        saved = dict(isolation._VERIFIED)
+        isolation._VERIFIED.clear()
+        try:
+            self.assertFalse(isolation.verify()["ok"])
+            with self.assertRaises(isolation.IsolationError):
+                isolation.require()
+        finally:
+            isolation.shutil.which = real
+            isolation._VERIFIED.update(saved)
 
 
 if __name__ == "__main__":
