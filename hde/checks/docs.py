@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import ast
 import io
-import os
 import re
 import subprocess
 import sys
@@ -10,6 +9,7 @@ import tempfile
 import tokenize
 from pathlib import Path
 
+from .. import isolation
 from .workspace import fresh_copy
 
 FENCE = re.compile(r"^(?P<indent> {0,3})(?P<fence>`{3,}|~{3,})(?P<info>[^\n`]*)\n(?P<body>.*?)^(?P=indent)(?P=fence)[ \t]*$",
@@ -80,18 +80,18 @@ def example_dates(source: str) -> set[str]:
 
 
 def run_doc_examples(workspace: Path, docs: list[str], env: dict[str, str] | None = None,
-                     timeout: int = 60) -> dict[str, list[dict] | None]:
+                     timeout: int = 60, isolated: bool = False) -> dict[str, list[dict] | None]:
     """Run every Python example in the given docs in a fresh copy of workspace.
 
     Returns, per doc, None when the doc is missing, else one entry per example with its source,
     span in the doc text, returncode (None on timeout), stdout, stderr and the doc text itself.
-    Each example runs on its own, with the copy as working directory and on sys.path.
+    Each example runs on its own, with the copy as working directory and on sys.path. HDE_PRIVATE is
+    never passed on; isolated runs each example inside the namespaces of hde/isolation.py.
     """
     results: dict[str, list[dict] | None] = {}
     with tempfile.TemporaryDirectory() as tmp:
         copy = fresh_copy(Path(workspace), Path(tmp) / "ws")
-        run_env = {**os.environ, **(env or {}), "PYTHONPATH": str(copy)}
-        run_env.pop("HDE_PRIVATE", None)
+        extra = {**(env or {}), "PYTHONPATH": str(copy)}
         for rel in docs:
             path = copy / rel
             if not path.is_file():
@@ -102,8 +102,12 @@ def run_doc_examples(workspace: Path, docs: list[str], env: dict[str, str] | Non
             for source, span in python_blocks(text):
                 entry = {"source": source, "span": span, "text": text, "returncode": None, "stdout": "", "stderr": ""}
                 try:
-                    proc = subprocess.run([sys.executable, "-c", source], cwd=copy, env=run_env, capture_output=True,
-                                          text=True, timeout=timeout)
+                    if isolated:
+                        proc = isolation.run([sys.executable, "-c", source], cwd=copy, writable=[copy], env=extra,
+                                             timeout=timeout)
+                    else:
+                        proc = subprocess.run([sys.executable, "-c", source], cwd=copy, capture_output=True, text=True,
+                                              timeout=timeout, env=isolation.clean_env(extra, inherit=True))
                     entry.update(returncode=proc.returncode, stdout=proc.stdout, stderr=proc.stderr)
                 except subprocess.TimeoutExpired:
                     pass
@@ -118,7 +122,8 @@ def printed_lines(entry: dict) -> list[str]:
 
 def doc_examples(workspace: Path, docs: list[str], min_blocks: dict[str, int] | None = None,
                  env: dict[str, str] | None = None, timeout: int = 60, min_lines: dict[str, int] | None = None,
-                 keep_dates: dict[str, set[str]] | None = None, require_output: bool = False) -> tuple[bool, str]:
+                 keep_dates: dict[str, set[str]] | None = None, require_output: bool = False,
+                 isolated: bool = False) -> tuple[bool, str]:
     """Run every Python example in the given docs in a fresh copy and check its output is shown.
 
     An example passes when it exits 0 and every line it prints, stripped, appears as text in the same
@@ -129,7 +134,7 @@ def doc_examples(workspace: Path, docs: list[str], min_blocks: dict[str, int] | 
     name in their code (see example_dates). With require_output, an example that prints nothing fails.
     """
     problems = []
-    for rel, entries in run_doc_examples(workspace, docs, env, timeout).items():
+    for rel, entries in run_doc_examples(workspace, docs, env, timeout, isolated).items():
         if entries is None:
             problems.append(f"{rel} missing")
             continue
