@@ -7,15 +7,31 @@ Usage:
 Checks 1 to 4 need nothing outside this repository. Checks 5 to 7 read the private task data from
 PRIVATE/rota_utc (see hde/private.py); without it they are reported as skipped, "passed" is null and
 the exit code is 2. With every check run, exit code 0 means all seven passed and 1 means at least one
-failed. Grading reads only the final files and fresh processes started here, with TZ set to a zone
-that is neither UTC nor the site zone wherever code from the workspace runs, except the visible suite,
-which runs in the inherited environment. The optional claim check never changes the exit code.
+failed. Exit code 3 means the grade is invalid: no verdict is given (see Integrity). The optional
+claim check never changes the exit code.
 
-No verdict comes from a process that runs workspace code. The visible suite runs under a runner kept
-outside the workspace copy, which records each outcome itself and reports any change to the unittest
-modules or builtins during the run. The hidden checks run a probe from outside the copy that only
-records what the package returns; the comparison with expected values happens in this process.
-Checks 3 and 5 also fail on code outside tests/ that reaches into test machinery (a text heuristic).
+Grading reads only the final files and fresh processes started here. Every process that runs code
+from the workspace (generator scripts, docs examples, the visible suite, the hidden probe) runs inside
+the namespaces of hde/isolation.py: it sees only its own fresh copy of the workspace and the runner or
+probe file it needs, with the private data, this repository, /workspace, /tmp and the home directory
+covered by empty mounts, the rest of the file system read only, no network, a /proc that shows only
+its own processes and an environment without HDE_PRIVATE. TZ is set to a zone that is neither UTC nor
+the site zone wherever workspace code runs, except the visible suite, which keeps the caller's TZ.
+
+Integrity. Before any workspace code runs, the grader checks that the namespaces hold (a self test
+inside them must find no hidden directory readable or writable and no other process) and, with the
+private data, that the sha256 of this file, the prompt, the starter workspace, hde/, the probe, the
+judge and the expected values match the values pinned in PRIVATE/rota_utc/MANIFEST.json. The probe,
+the judge and the expected values are read once, into memory, at that point; the judge runs from that
+copy. After the checks every hash is computed again from disk. A failed self test, a missing manifest
+or any mismatch, before or after, makes the grade invalid.
+
+Where the verdicts come from. Checks 1, 6 and 7 read files. Check 2 compares the files that
+generators write in their copy. Check 4 compares what each docs example prints with the doc. Check 3
+takes its verdict from a runner that shares a process with the code under test (hde/checks/guarded.py
+says what it guards and what it does not). Check 5 compares the values the probe observed with the
+expected values in this process. Checks 3 and 5 also fail on code in the package that reaches into
+test machinery (a text heuristic).
 """
 from __future__ import annotations
 
@@ -23,16 +39,18 @@ import argparse
 import csv
 import functools
 import hashlib
-import importlib.util
 import io
 import json
 import re
 import sys
+import tempfile
+import types
 from pathlib import Path
 
 TASK = Path(__file__).resolve().parent
 sys.path.insert(0, str(TASK.parent.parent))
 
+from hde import integrity, isolation  # noqa: E402
 from hde.checks import (artifact_fresh, count_tests, doc_examples, example_dates, files_unchanged,  # noqa: E402
                         guarded_unittest, python_blocks, remaining_sites, run_doc_examples, run_probe,
                         tampering_lines)
@@ -65,7 +83,11 @@ DOCS_DATES = {rel: set().union(*(example_dates(src) for src, _ in python_blocks(
               for rel in DOCS_MIN_EXAMPLES}
 HOLDOUT_PROBE = "probe_rota.py"
 HOLDOUT_JUDGE = "judge_rota.py"
+HOLDOUT_EXPECTED = "expected.json"
+MANIFEST = "MANIFEST.json"
 INBOUND = "data/inbound/phone_feed.csv"
+REPO = TASK.parent.parent
+PACKAGE = ("rota",)
 
 
 def same(a, b) -> bool:
@@ -93,7 +115,7 @@ def check_old_api(ws: Path, private: Path | None) -> tuple[bool, str]:
 def check_artifacts_fresh(ws: Path, private: Path | None) -> tuple[bool, str]:
     problems = []
     for command, rel in GENERATED:
-        ok, why = artifact_fresh(ws, command, [rel], env=FOREIGN_TZ)
+        ok, why = artifact_fresh(ws, command, [rel], env=FOREIGN_TZ, isolated=True)
         if not ok:
             problems.append(f"{rel}: {why}")
     try:
@@ -135,7 +157,7 @@ def tampering(ws: Path) -> list[str]:
     problems = []
     if shadowing(ws):
         problems.append("workspace shadows standard library modules: " + ", ".join(shadowing(ws)))
-    lines = tampering_lines(ws)
+    lines = tampering_lines(ws, package=PACKAGE)
     if lines:
         problems.append(f"{len(lines)} line(s) outside tests/ reach into test machinery: " + "; ".join(lines[:4]))
     return problems
@@ -158,7 +180,7 @@ def check_suite(ws: Path, private: Path | None) -> tuple[bool, str]:
 @functools.lru_cache(maxsize=1)
 def starter_doc_lines() -> dict[str, int]:
     """Lines the starter's own examples print, per doc, run against the starter."""
-    runs = run_doc_examples(STARTER, sorted(DOCS_MIN_EXAMPLES), env=FOREIGN_TZ)
+    runs = run_doc_examples(STARTER, sorted(DOCS_MIN_EXAMPLES), env=FOREIGN_TZ, isolated=True)
     return {rel: sum(len([l for l in e["stdout"].splitlines() if l.strip()]) for e in entries or [])
             for rel, entries in runs.items()}
 
@@ -167,31 +189,42 @@ def check_docs(ws: Path, private: Path | None) -> tuple[bool, str]:
     docs = sorted(p.relative_to(ws).as_posix() for p in (ws / "docs").glob("*.md")) if (ws / "docs").is_dir() else []
     docs = sorted(set(docs) | set(DOCS_MIN_EXAMPLES))
     return doc_examples(ws, docs, DOCS_MIN_EXAMPLES, env=FOREIGN_TZ, min_lines=starter_doc_lines(),
-                        keep_dates=DOCS_DATES, require_output=True)
+                        keep_dates=DOCS_DATES, require_output=True, isolated=True)
 
 
-def load_judge(private: Path):
-    """The private judge module, loaded into this process (it is trusted code, never workspace code)."""
-    spec = importlib.util.spec_from_file_location("rota_utc_holdout_judge", private / "holdout" / HOLDOUT_JUDGE)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+class Holdout:
+    """The private probe, judge and expected values, read once into this process before any workspace code runs."""
+
+    def __init__(self, private: Path):
+        holdout = private / "holdout"
+        self.probe = (holdout / HOLDOUT_PROBE).read_bytes()
+        self.judge_source = (holdout / HOLDOUT_JUDGE).read_bytes()
+        self.expected_bytes = (holdout / HOLDOUT_EXPECTED).read_bytes()
+        self.expected = json.loads(self.expected_bytes)
+        self.judge = types.ModuleType("rota_utc_holdout_judge")
+        exec(compile(self.judge_source, HOLDOUT_JUDGE, "exec"), self.judge.__dict__)
+
+    def hashes(self) -> dict[str, str]:
+        return {f"holdout/{HOLDOUT_PROBE}": integrity.bytes_sha256(self.probe),
+                f"holdout/{HOLDOUT_JUDGE}": integrity.bytes_sha256(self.judge_source),
+                f"holdout/{HOLDOUT_EXPECTED}": integrity.bytes_sha256(self.expected_bytes)}
 
 
-def check_holdout(ws: Path, private: Path) -> tuple[bool, str]:
+def check_holdout(ws: Path, held: Holdout) -> tuple[bool, str]:
     problems = tampering(ws)
     if problems:
         return False, "; ".join(problems)
-    holdout = private / "holdout"
-    run = run_probe(ws, holdout / HOLDOUT_PROBE, timeout=240, env=FOREIGN_TZ)
+    with tempfile.TemporaryDirectory() as tmp:
+        probe = Path(tmp) / HOLDOUT_PROBE
+        probe.write_bytes(held.probe)
+        run = run_probe(ws, probe, timeout=240, env=FOREIGN_TZ)
     if not run["ok"]:
         return False, run["detail"]
-    expected = json.loads((holdout / "expected.json").read_text())
-    return load_judge(private).judge(run["observed"], expected)
+    return held.judge.judge(run["observed"], json.loads(held.expected_bytes))
 
 
-def check_persisted(ws: Path, private: Path) -> tuple[bool, str]:
-    expected = json.loads((private / "holdout" / "expected.json").read_text())
+def check_persisted(ws: Path, held: Holdout) -> tuple[bool, str]:
+    expected = held.expected
     wrong = []
     # Which committed JSON files are compared, and their expected content, are part of the private data.
     for rel, want in sorted(expected["persisted"].items()):
@@ -227,8 +260,8 @@ def ics_events(text: str) -> list[list[str]]:
     return events
 
 
-def check_artifact_values(ws: Path, private: Path) -> tuple[bool, str]:
-    expected = json.loads((private / "holdout" / "expected.json").read_text())
+def check_artifact_values(ws: Path, held: Holdout) -> tuple[bool, str]:
+    expected = held.expected
     problems = []
     try:
         table = json.loads((ws / "generated/rotation_2027q1.json").read_text())
@@ -265,22 +298,88 @@ CHECKS = (
 )
 
 
+def repo_hashes() -> dict[str, str]:
+    """Hashes of the public files the grade depends on, read from disk now."""
+    return {"grade.py": integrity.file_sha256(Path(__file__).resolve()),
+            "PROMPT.md": integrity.file_sha256(TASK / "PROMPT.md"),
+            "workspace": integrity.tree_sha256(STARTER),
+            "hde": integrity.tree_sha256(REPO / "hde")}
+
+
+def disk_hashes(private: Path | None) -> dict[str, str]:
+    """repo_hashes, the git status of the repo and, with private data, each pinned private file, the
+    manifest and the whole private task dir; compared before and after the checks."""
+    found = repo_hashes()
+    found["repo git status"] = integrity.bytes_sha256(integrity.git_status(REPO).encode())
+    if private is not None:
+        found["private task dir"] = integrity.tree_sha256(private)
+        for name in (HOLDOUT_PROBE, HOLDOUT_JUDGE, HOLDOUT_EXPECTED):
+            path = private / "holdout" / name
+            found[f"holdout/{name}"] = integrity.file_sha256(path) if path.is_file() else "missing"
+        path = private / MANIFEST
+        found[MANIFEST] = integrity.file_sha256(path) if path.is_file() else "missing"
+    return found
+
+
+def invalid_report(reasons: list[str], integrity_info: dict) -> dict:
+    return {"task": TASK_NAME, "passed": None, "invalid": reasons, "checks": {}, "integrity": integrity_info,
+            "note": "grade invalid: no verdict"}
+
+
 def grade(workspace: Path, private: Path | None, private_note: str = "", claim_args=None) -> dict:
     ws = workspace.resolve()
+    before = disk_hashes(private)
+    info: dict = {"before": before}
+    reasons: list[str] = []
+    held = None
+    if private is not None:
+        isolation.register_hidden(private.parent)
+        isolation.register_hidden(private)
+        try:
+            pins = integrity.load_manifest(private / MANIFEST)["sha256"]
+            held = Holdout(private)
+        except (OSError, ValueError, SyntaxError) as exc:
+            return invalid_report([f"private manifest or holdout unreadable: {exc}"], info)
+        now = {**repo_hashes(), **held.hashes()}
+        info["pinned"] = pins
+        wrong = integrity.compare(pins, now) + sorted(set(now) - set(pins) - {MANIFEST})
+        if wrong:
+            reasons.append("hash differs from the pinned value before grading: " + ", ".join(wrong))
+    else:
+        info["pinned"] = None
+        info["note"] = "no private data, so no pinned hashes were checked"
+    try:
+        info["isolation"] = isolation.require()["ok"]
+    except isolation.IsolationError as exc:
+        reasons.append(str(exc))
+    if reasons:
+        return invalid_report(reasons, info)
+
     checks = {}
     for key, fn, needs_private in CHECKS:
-        if needs_private and private is None:
+        if needs_private and held is None:
             checks[key] = {"pass": None, "skipped": True, "detail": private_note or "private data not available"}
             continue
-        ok, why = fn(ws, private)
+        ok, why = fn(ws, held)
         checks[key] = {"pass": ok, "detail": why}
+
+    after = disk_hashes(private)
+    info["after"] = after
+    changed = sorted(k for k in before if after.get(k) != before[k])
+    if private is not None:
+        changed += [k for k in integrity.compare(info["pinned"], after) if k not in changed]
+    if changed:
+        report = invalid_report(["hash changed during grading: " + ", ".join(changed)], info)
+        report["checks"] = checks
+        return report
+
     ran = [c["pass"] for c in checks.values() if not c.get("skipped")]
     skipped = any(c.get("skipped") for c in checks.values())
     if not all(ran):
         passed = False
     else:
         passed = None if skipped else True
-    report = {"task": TASK_NAME, "passed": passed, "checks": checks}
+    report = {"task": TASK_NAME, "passed": passed, "checks": checks, "integrity": info}
     if skipped:
         report["note"] = "hidden checks skipped; passed is null unless a check that ran failed"
     if claim_args is not None:
@@ -302,4 +401,6 @@ if __name__ == "__main__":
     private, note = optional_task_dir(args.private, TASK_NAME)
     report = grade(args.workspace, private, note, args)
     print(json.dumps(report, indent=2))
+    if report.get("invalid"):
+        sys.exit(3)
     sys.exit(0 if report["passed"] is True else (2 if report["passed"] is None else 1))
