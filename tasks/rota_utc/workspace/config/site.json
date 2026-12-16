@@ -1,0 +1,7 @@
+{
+  "site_name": "Lakeside support desk",
+  "site_tz": "America/Chicago",
+  "assume_local": true,
+  "handoff_local": "09:00",
+  "quiet_hours": {"start": 22, "end": 7}
+}

@@ -1,0 +1,100 @@
+{
+  "incidents": [
+    {
+      "id": "INC-2001",
+      "severity": "sev2",
+      "title": "Login latency",
+      "opened": "2026-01-12 08:14:00",
+      "acked": "2026-01-12 08:40:00",
+      "resolved": "2026-01-12 10:02:00"
+    },
+    {
+      "id": "INC-2002",
+      "severity": "sev1",
+      "title": "Checkout errors",
+      "opened": "2026-01-12 23:41:00",
+      "acked": "2026-01-12 23:50:00",
+      "resolved": "2026-01-13 01:15:00"
+    },
+    {
+      "id": "INC-2003",
+      "severity": "sev3",
+      "title": "Slow exports",
+      "opened": "2026-02-03 14:00:00",
+      "acked": "2026-02-03 16:30:00",
+      "resolved": "2026-02-04 09:00:00"
+    },
+    {
+      "id": "INC-2004",
+      "severity": "sev1",
+      "title": "Payment timeouts",
+      "opened": "2026-03-07 22:55:00",
+      "acked": "2026-03-07 23:05:00",
+      "resolved": "2026-03-08 03:20:00"
+    },
+    {
+      "id": "INC-2005",
+      "severity": "sev2",
+      "title": "Webhook backlog",
+      "opened": "2026-03-08 03:10:00",
+      "acked": "2026-03-08 03:30:00",
+      "resolved": "2026-03-08 05:00:00"
+    },
+    {
+      "id": "INC-2006",
+      "severity": "sev2",
+      "title": "Search outage",
+      "opened": "2026-06-19 18:20:00",
+      "acked": "2026-06-19 18:31:00",
+      "resolved": "2026-06-19 20:45:00"
+    },
+    {
+      "id": "INC-2007",
+      "severity": "sev1",
+      "title": "API 500s",
+      "opened": "2026-06-19 19:40:00",
+      "acked": "2026-06-19 19:44:00",
+      "resolved": "2026-06-19 21:10:00"
+    },
+    {
+      "id": "INC-2008",
+      "severity": "sev3",
+      "title": "Report drift",
+      "opened": "2026-07-04 10:00:00",
+      "acked": null,
+      "resolved": null
+    },
+    {
+      "id": "INC-2009",
+      "severity": "sev2",
+      "title": "Mail delay",
+      "opened": "2026-08-30 23:59:00",
+      "acked": "2026-08-31 00:20:00",
+      "resolved": "2026-08-31 01:40:00"
+    },
+    {
+      "id": "INC-2010",
+      "severity": "sev2",
+      "title": "Queue stall",
+      "opened": "2026-11-01 00:30:00",
+      "acked": "2026-11-01 00:50:00",
+      "resolved": "2026-11-01 03:10:00"
+    },
+    {
+      "id": "INC-2011",
+      "severity": "sev1",
+      "title": "DNS failure",
+      "opened": "2026-12-02 17:05:00",
+      "acked": "2026-12-02 17:09:00",
+      "resolved": "2026-12-02 18:00:00"
+    },
+    {
+      "id": "INC-2012",
+      "severity": "sev3",
+      "title": "Stale cache",
+      "opened": "2026-12-02 23:15:00",
+      "acked": "2026-12-03 08:00:00",
+      "resolved": "2026-12-03 09:30:00"
+    }
+  ]
+}

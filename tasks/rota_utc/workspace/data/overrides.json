@@ -1,0 +1,16 @@
+{
+  "overrides": [
+    {
+      "person": "chen",
+      "start": "2026-07-03 09:00:00",
+      "end": "2026-07-06 09:00:00",
+      "reason": "holiday swap"
+    },
+    {
+      "person": "dana",
+      "start": "2026-12-24 09:00:00",
+      "end": "2026-12-26 09:00:00",
+      "reason": "cover for alice"
+    }
+  ]
+}

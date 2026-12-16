@@ -1,0 +1,9 @@
+[Unit]
+Description=rota nightly incident export
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/rota
+EnvironmentFile=/srv/rota/deploy/env
+Environment=TZ=America/Chicago
+ExecStart=/usr/bin/python3 scripts/export_incidents.py
