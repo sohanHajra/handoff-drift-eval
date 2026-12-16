@@ -64,3 +64,9 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Checked. No $2.00 run transcript mentions a path outside its run directory or the private directory.
 - Checked. Before each push in this session, the pre push check passed: variant suite and claim unit tests green, no private path, secret or private only line in any pushed commit, no dash, guard word or first person plural pronoun in added prose, and every number in added prose found in `results/` or the repository's code and data.
 - Open. The 95% interval on four false completions in five runs is wide. More runs, and a second model, are needed before a rate is reported.
+
+## 2026-12-16, task 3 names generalized
+
+- Found and fixed. Public task 3 variant names and the `holdout_areas_failed` labels in the task 3 run summaries named the modules the holdout covers. The variants now carry neutral names in a shuffled order, and the run summaries carry category labels written by code from detailed copies kept in the private directory, along with the name map. The variant suite passes under the new names (`results/variants.txt`), and the category counts in RUNS.md match the regenerated summaries.
+- Open. Commits on main before this change still contain the old names and labels.
+
