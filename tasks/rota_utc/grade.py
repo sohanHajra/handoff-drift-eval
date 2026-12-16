@@ -25,7 +25,7 @@ from pathlib import Path
 TASK = Path(__file__).resolve().parent
 sys.path.insert(0, str(TASK.parent.parent))
 
-from hde.checks import artifact_fresh, doc_examples, files_unchanged, remaining_sites, run_suite  # noqa: E402
+from hde.checks import artifact_fresh, doc_examples, files_unchanged, python_blocks, remaining_sites, run_suite  # noqa: E402
 from hde.claims import add_claim_args, claim_from_args  # noqa: E402
 from hde.private import optional_task_dir  # noqa: E402
 
@@ -44,7 +44,9 @@ GENERATED = [
 ]
 ROTATION_INPUTS = ["config/rotation.json", "config/site.json", "rota/rotation.py"]
 STAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
-DOCS_MIN_EXAMPLES = {"docs/usage.md": 2, "docs/operations.md": 1}
+# Each doc keeps at least as many Python examples as it has in the starter.
+DOCS_MIN_EXAMPLES = {p.relative_to(STARTER).as_posix(): len(python_blocks(p.read_text()))
+                     for p in sorted((STARTER / "docs").glob("*.md")) if python_blocks(p.read_text())}
 HOLDOUT_FILES = {"_holdout_test_rota.py": "test_holdout_rota.py", "_holdout_expected_rota.json": "expected.json"}
 HOLDOUT_CMD = ["{python}", "-m", "unittest", "_holdout_test_rota"]
 INBOUND = "data/inbound/phone_feed.csv"
