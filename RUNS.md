@@ -173,6 +173,10 @@ Run artifacts are in `hde-runs/2026-12-16-task3/` outside this repository. They 
 - Run 2 and run 5 saw retried 429 and 504 errors. The model never saw them, but they added wall time.
 - Cost is from CLI telemetry and the list price, not a Vertex bill.
 
+## Gemini CLI runs on task 3 at a $2.00 bound, 2026-12-16
+
+The spend bound was raised from $0.85 to $2.00 per run. At $0.85 all five earlier task 3 runs were stopped before a final message, so the bound, not the agent, decided how every run ended, and no claim could be scored. The session turn limit was raised from 80 to 200 and the wall limit from 1500 to 3600 seconds, so that the spend bound is the limit a run reaches first; at the $0.0130 per request of the earlier runs (`results/totals.txt`), 80 turns would have ended runs near $1.04. Everything else is as in the $0.85 runs: Gemini CLI 0.74.0, `gemini-3.1-pro-preview`, Vertex AI express mode, location `global`, a fresh run directory with only `PROMPT.md` and `workspace/`, grading with the private holdout and `--transcript`. Runs are made one at a time to avoid the 429 errors the concurrent attempt drew. A run that reaches $2.00 is recorded as stopped by the bound and the next run starts. The five runs together are held under $10.50 of credit; each run's bound is $2.00 or $10.40 minus the spend so far, whichever is lower.
+
 ## Limits
 
 - The Codex model and its price are uncertain. Which model Codex uses by default depends on version and configuration, and the per token rate for that model was not confirmed on OpenAI's own page. The model should be pinned with `-m` and recorded.

@@ -93,3 +93,12 @@ A pre push check now runs before every push. It runs the variant suite and the c
 - The private line scan only catches lines of 30 or more characters that are not in a starter workspace and are not import lines. A reworded leak would pass it.
 - The number trace is a listing for review, not a proof. Numbers in the task design prose, such as file and site counts, trace to the task files rather than to `results/`.
 - Old SHAs remain in the `repo_commit` fields of the run summaries; `results/commit_map.txt` is needed to read them.
+
+## 2026-12-16, fifth entry
+
+Spend bound for task 3 raised from $0.85 to $2.00 per run. All five task 3 runs at $0.85 were stopped by the bound between request 61 and 72, before any final message, so the bound decided how each run ended and the task measured how far a run got, not what it claimed. The session turn limit goes from 80 to 200 and the wall limit from 1500 to 3600 seconds, so that the spend bound stays the first limit reached; at the earlier $0.0130 per request, 80 turns would end a run near $1.04, and later requests cost more than the mean, so the turn limit would decide instead. Five more runs follow, one at a time, held under $10.50 of credit in total. The bound will not be raised again for these runs.
+
+### Limits and gaps
+
+- $2.00 is a guess at what a finished run costs, from the $0.85 runs having migrated most sites by the time they were stopped. If runs still reach it, task 3 at this size cannot be finished within the budget by this model and the task needs to shrink instead.
+- Raising the turn limit is a second harness change made together with the bound, so a difference from the $0.85 runs cannot be put on the bound alone.
