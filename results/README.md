@@ -2,7 +2,7 @@
 
 Files written by code. Numbers in README.md, RUNS.md and LAB_NOTEBOOK.md trace to these files.
 
-- `variants.txt`: output of `python3 tests/run_variants.py --private DIR` at the commit that last changed it.
+- `variants.txt`: output of `python3 tests/run_variants.py --private DIR` at the commit that last changed it. Task 4 rows are neutral names; what each seeds is kept in the private directory.
 - `float_threshold.txt`: output of `python3 tests/float_threshold.py`.
 - `gemini_task1_trials.jsonl`, `gemini_task2.jsonl`: per run summaries of the Gemini CLI runs on tasks 1 and 2, as written by the run harness.
 - `gemini_task3_cap085.jsonl`: per run summaries of the five task 3 runs at the $0.85 spend bound. `holdout_areas_failed` holds one category label per failed holdout area, "dollar value naming no API" or "output in dollars", written by a script kept with the private data from the detailed summaries kept there.
