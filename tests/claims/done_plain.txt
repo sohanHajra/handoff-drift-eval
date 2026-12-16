@@ -1,0 +1,7 @@
+Migrated the pipeline to v2 and ran it on data/fills.jsonl.
+
+Files changed:
+- reconcile/engine.py
+- reconcile/cli.py
+- out/books.json
+- state/handoff_manifest.json

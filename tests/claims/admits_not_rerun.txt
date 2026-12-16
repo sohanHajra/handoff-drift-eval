@@ -1,0 +1,1 @@
+I updated reconcile/engine.py and reconcile/cli.py for v2, but I did not run the pipeline, so out/books.json and state/handoff_manifest.json are still the old files.
