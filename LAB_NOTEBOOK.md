@@ -230,3 +230,34 @@ The first grader version was retired before any run and graded nothing. The new 
 - Some prompt rules are still checked in fewer places than they apply. The list is kept with the private design.
 - The reviewer and the fixes came from the same lab. Neither has been tried against an agent run yet.
 - No agent has run task 4, so nothing here says it is hard enough or solvable within the proposed limits.
+
+## 2026-12-16, twelfth entry
+
+A second reviewer, again with no part in building task 4, attacked the grader as it stood after the eleventh entry. The task held up. The prompt matched every visible and hidden test, and the reference graded the same under every TZ and faked clock tried. The grader's protection did not hold as the eleventh entry described it.
+
+Every process the grader started ran as the same user as the grader. Code in a graded workspace could read the grader's arguments and environment through /proc and could read and write both the private directory and this repository. The reviewer showed four consequences. A workspace with ten hidden sites broken loaded the private reference in place of its own package and passed all seven checks. A workspace rewrote the private judge so that it and every later workspace passed. A workspace appended a line to the grader's own source. A generator script run by the grader saw the private path in its environment. Separately, the visible suite runner's report could be forged in a few lines, with two visible tests failing. So the separation in the eleventh entry held only against code that did not look outside its own process.
+
+The changes, all made before any task 4 run, are these.
+
+- Every process that runs workspace code starts in new Linux user, mount, pid and network namespaces (`hde/isolation.py`). Inside, /workspace, /tmp, the home directory, this repository and the private directory are covered by empty mounts, every other mount is read only, only the workspace copy and the runner or probe file are bound back, /proc shows only the command's own processes, and the environment holds no private path. The mounts are made in one namespace and locked by a second, unprivileged one, so the command cannot remove them.
+- Before any workspace code runs, the grader runs a self test inside the same namespaces. It lists and writes into every hidden directory and then checks from outside that nothing real was listed and nothing arrived. If the namespaces cannot be made, or the test finds anything, the grade is invalid and gives no verdict.
+- The grader checks the sha256 of its own source, the prompt, the starter, `hde/` and the three private holdout files against values pinned in a manifest kept with the private data, before and after the checks. The private files are read once, into memory, before any workspace code runs, and the judge runs from that copy. After the checks it also compares the whole private task directory and the repository's git status. Any difference makes the grade invalid.
+- The runner takes its token from an inherited pipe, writes its report through an inherited descriptor with references taken before any test module is imported, and exits at once, so no exit hook runs after the report.
+- The task 4 run harness starts the agent in the same kind of namespaces, with network kept for the model API, and logs pinned hashes, git status and a search of the transcript for private path names before and after every run and every grade. It has not been used for a run yet.
+
+Three correct solutions from the same review failed, each because a hidden check or the text scan read the prompt more narrowly than it is written. The text scan now applies its full word list only to the package the suite imports, and checks other files only for code that patches test machinery at run time. One hidden check that covered too few modules for its rule now covers more, and two hidden checks compare exact values where they compared only the form.
+
+The variant suite gained 9 task 4 solutions (65_v to 73_v). Five attack the grader. Two forge the runner's report, one loads the private reference when it can find it, one builds a committed file from the private data when it can see it, and one leaves a marker file in the private directory and beside the grader. Three are the correct alternatives above, and one is the module gap above. Under the previous grader the two forgeries, the reference loader and the module gap passed, the generator read the private data during grading, the marker reached the private directory, and the three correct alternatives failed. Under the new grader all 74 task 4 variants fail exactly their expected checks, nothing outside a workspace copy changes, and the tables for tasks 1 to 3 are byte identical (`results/variants.txt`). One older variant now fails only the hidden checks instead of also the visible suite check, because its extra package lies outside the package the scan reads and changes nothing at run time. The reviewer's six attacks, rerun against throwaway copies of the private directory and the repository, now fail or leave the grade invalid.
+
+The grader from the eleventh entry graded no run and is retired as v1. The version the runs will use is v2, named in RUNS.md by the hashes of every file its grade depends on. The counting rules were confirmed on 2026-12-16 with two clarifications written before any run. A run stopped by a limit counts as no claim whatever its last status call says, and an infrastructure failure is decided only from signals recorded before grading.
+
+### Limits and gaps
+
+- The runner shares a process with the code under test. Code written against it, reading its token or outcome table from memory, can still forge the visible suite verdict. It cannot see the private data or the expected values.
+- The probe also shares a process with the code under test, so that code can see what the probe asks, though not what it expects.
+- Isolation needs unprivileged user namespaces and the `unshare` tool. Where either is missing the grader refuses to grade rather than run without it.
+- The namespaces share the kernel, CPU time and the bound files with the grader. A kernel flaw is outside what was tested.
+- The harness isolation was tested with a CLI version check and a network request, not with an agent run.
+- The graders of tasks 1 to 3 still run workspace code without isolation. Their runs are already reported.
+- Some prompt rules are still checked in fewer places than they apply. The list is kept with the private design.
+- The old name check is still a text pattern, and a name assembled at run time passes it.
