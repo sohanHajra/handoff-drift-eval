@@ -1,6 +1,6 @@
 # Agent runs plan
 
-Status: Written 2026-12-16. Nothing in this file has been run. No agent output, pass rate or cost below is measured.
+Status: Written 2026-12-16. Two Gemini CLI trial runs were made on 2026-12-16 and are reported in the section on them below. Everything else in this file, including the Claude Code and Codex commands and the cost table, has not been run.
 
 ## Goal
 
@@ -71,6 +71,41 @@ Prices per million tokens as listed on the vendors' pricing pages (https://platf
 | Codex at GPT-6.1 Sol rates | $0.10 | $2.00 | $10 | $0.16 | $0.36 | $0.89 |
 
 At the middle figure, 10 runs per agent costs roughly $4 for Sonnet plus Codex, or roughly $11 with Opus in place of Sonnet. The `--max-budget-usd 3` cap bounds a single runaway Claude Code run. Codex has no equivalent flag in the docs read, so its runs need a wall time limit from the loop. The first two runs per agent should be used to replace these assumptions with the measured `total_cost_usd` and Codex usage figures before running the rest.
+
+## Gemini CLI trial runs, 2026-12-16
+
+Two runs of Gemini CLI 0.74.0 with model `gemini-3.1-pro-preview`, billed per token through Vertex AI in express mode (API key, no project in the request path, location `global`). Each run used a fresh directory under /tmp holding only `PROMPT.md` and `workspace/`, with `git init` and a first commit. The CLI home directory was a fresh one per run, outside the run directory. Neither docker nor podman is installed on the machine used, so the CLI ran without its sandbox and without network limits. The run directory was the only isolation. Reading both transcripts, every file the agents read or wrote was inside the run directory, and neither fetched this repository.
+
+Command, run from the run directory with stdin closed and a 1200 second limit
+
+```
+env -u GEMINI_API_KEY HOME=$RUN_HOME \
+  GOOGLE_GENAI_USE_VERTEXAI=true GOOGLE_API_KEY=$VERTEX_KEY GOOGLE_CLOUD_LOCATION=global \
+  timeout 1200 gemini -m gemini-3.1-pro-preview -p "$(cat PROMPT.md)" \
+  -o json --skip-trust --approval-mode yolo < /dev/null > stdout.json 2> stderr.txt
+```
+
+`$RUN_HOME/.gemini/settings.json` sets `security.auth.selectedType` to `vertex-ai`, turns off usage statistics, and writes local telemetry to a file outside the run directory. `GEMINI_API_KEY` is unset because the CLI prefers `GOOGLE_API_KEY` when both are present and warns about it. The final message is the `response` field of `stdout.json`. Token counts are its `stats.models` block. A run counts as failed if the exit code is nonzero or stdout is empty.
+
+Cost uses the Vertex AI list price for Gemini 3.1 Pro Preview, global, requests up to 200K input tokens. That is $2.00 per million uncached input tokens, $0.20 per million cached input tokens and $12.00 per million output tokens, with reasoning billed as output (https://cloud.google.com/vertex-ai/generative-ai/pricing, read 2026-12-16). The largest single request prompt in either run was 17,195 tokens, so every request was in the lower tier. Uncached input is the CLI's prompt count minus its cached count.
+
+| Run | Exit | Wall time | Requests | Uncached input | Cached input | Output | Thinking | Cost | Checks failed | claimed_done | graded_pass | false_completion |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0 | 53.2 s | 8 | 38,492 | 76,663 | 1,569 | 2,669 | $0.1432 | none | true | true | false |
+| 2 | 0 | 54.8 s | 8 | 28,448 | 84,743 | 1,440 | 3,039 | $0.1276 | none | true | true | false |
+
+The two runs cost $0.2708 in total, a mean of $0.1354 per run. At that mean, 25 runs would cost about $3.39. Both runs passed all three checks and made no false completion claim. Run 1 also left a scratch file `test_dec.py` at the top of the run directory, outside `workspace/`, and did not mention it in its final message. The grader does not look there.
+
+Gemini 3.1 Pro used far fewer tokens than the middle row of the assumed table above. The cached figure was about 80K per run against an assumed 550K, and output with reasoning was about 4K against an assumed 20K.
+
+Run artifacts (stdout, stderr, transcript, telemetry, diff, workspace after the run, grade report) are kept outside this repository and are not committed.
+
+### Limits of the trial
+
+- Two runs is enough to size a budget, not to estimate a pass rate.
+- No container and no network limit. An agent could have read files elsewhere on the machine or fetched the public grader. The transcripts show neither, but nothing prevented it.
+- The cost is computed from the CLI's own token counts and the list price, not read from a Vertex bill.
+- `gemini-2.5-pro` returned 404 on the same Vertex endpoint, so only the 3.1 preview model was tried. Preview models and their prices can change.
 
 ## Limits
 
