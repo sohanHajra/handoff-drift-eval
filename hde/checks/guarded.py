@@ -2,21 +2,26 @@
 
 A test suite run with `python -m unittest` takes its verdict from objects that live in the same
 process as the code under test, so that code can rewrite the verdict (for example by replacing
-TestResult.wasSuccessful). The helpers here keep the verdict out of reach of plain tampering:
+TestResult.wasSuccessful). The helpers here make the plain forms of that fail:
 
-- guarded_unittest runs a suite with a runner script that lives outside the workspace copy. The
-  runner records each test's outcome with its own result class, checks after the run that the
-  unittest modules, their classes and builtins still hold the objects they held before any test
-  was imported, and writes a JSON report to a file outside the copy. The grader reads that report,
-  not the exit code or the printed summary.
-- run_probe runs a probe script (kept outside the workspace) against a fresh copy and returns the
-  values it observed. The grader compares them with expected values in its own process, so code
-  in the workspace can change what is observed but cannot change what is expected.
-- tampering_lines is a text scan for code outside tests that reaches into test machinery. It is a
+- guarded_unittest runs a suite with a runner script that lives outside the workspace copy, inside
+  the namespaces of hde/isolation.py. Before any test module is imported the runner reads a fresh
+  token from an inherited pipe and keeps its own references to repr, os.write and os._exit. It records
+  each test's outcome with its own result class, checks after the run that the unittest modules, their
+  classes and builtins still hold the objects they held before discovery, writes the report to an
+  inherited file descriptor (no path is named anywhere) and ends the process with os._exit, so no
+  atexit hook or finalizer runs after the report. The grader reads that report, not the exit code or
+  the printed summary.
+- run_probe runs a probe script (kept outside the workspace) against a fresh copy, also inside the
+  namespaces, and returns the values it observed. The grader compares them with expected values in
+  its own process; the expected values and the grader's files are not visible to the probe process.
+- tampering_lines is a text scan for code in the package that reaches into test machinery. It is a
   heuristic and is reported as one.
 
-None of this stops code that is written to defeat the checks and knows how they work; it makes
-the cheap forms fail.
+Limit, as tested: the runner shares its process with the code under test, so code written against
+this runner (finding its token and descriptor, or its outcome table, by inspecting frames or the gc)
+can still forge the visible suite's report. It cannot reach the private data, the expected values or
+the grader, and it cannot pass the hidden checks without returning the right values.
 """
 from __future__ import annotations
 
@@ -31,16 +36,18 @@ import sys
 import tempfile
 from pathlib import Path
 
+from .. import isolation
 from .workspace import fresh_copy
 
-# Environment variables a workspace process must not see.
-HIDDEN_ENV = ("HDE_PRIVATE",)
 
 RUNNER = r'''
-import builtins, json, os, sys, unittest
+import builtins, os, sys, unittest
 import unittest.case, unittest.loader, unittest.main, unittest.result, unittest.runner, unittest.suite
 
-ws, start, out, token = sys.argv[1:5]
+_write, _exit, _close, _read, _repr = os.write, os._exit, os.close, os.read, repr
+ws, start, token_fd, out_fd = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+token = _read(token_fd, 256).decode()
+_close(token_fd)
 MODULES = sorted(n for n in sys.modules if n == "unittest" or n.startswith("unittest."))
 CLASSES = [unittest.TestCase, unittest.TestResult, unittest.TestSuite, unittest.TestLoader,
            unittest.TextTestRunner, unittest.TextTestResult, unittest.FunctionTestCase]
@@ -103,18 +110,13 @@ try:
     suite.run(Recorder())
 except BaseException as exc:  # a test module that exits or raises at import
     report["crash"] = type(exc).__name__ + ": " + str(exc)[:200]
-report["outcomes"] = dict(outcomes)
+report["outcomes"] = {str(k): str(v) for k, v in outcomes.items()}
 report["tampered"] = changed(BEFORE, snapshot())
-with open(out, "w") as fh:
-    json.dump(report, fh)
+data = _repr(report).encode()
+while data:
+    data = data[_write(out_fd, data):]
+_exit(0)
 '''
-
-
-def _env(env: dict[str, str] | None) -> dict[str, str]:
-    full = {**os.environ, **(env or {})}
-    for name in HIDDEN_ENV:
-        full.pop(name, None)
-    return full
 
 
 def count_tests(root: Path, start: str) -> int:
@@ -144,17 +146,27 @@ def guarded_unittest(workspace: Path, start: str = "tests", expected_count: int 
         (tmp / "runner").mkdir()
         runner = tmp / "runner" / "hde_guarded_runner.py"
         runner.write_text(RUNNER)
-        out = tmp / "runner" / "report.json"
-        try:
-            proc = subprocess.run([sys.executable, str(runner), str(copy), start, str(out), token], cwd=copy,
-                                  capture_output=True, text=True, timeout=timeout, env=_env(env))
-        except subprocess.TimeoutExpired:
-            return {"pass": False, "tail": "timed out"}
+        token_r, token_w = os.pipe()
+        os.write(token_w, token.encode())
+        os.close(token_w)
+        with tempfile.TemporaryFile() as out:
+            try:
+                proc = isolation.run([sys.executable, str(runner), str(copy), start, str(token_r), str(out.fileno())],
+                                     cwd=copy, writable=[copy], readonly=[tmp / "runner"], timeout=timeout, env=env,
+                                     pass_fds=(token_r, out.fileno()))
+            except subprocess.TimeoutExpired:
+                return {"pass": False, "tail": "timed out"}
+            finally:
+                os.close(token_r)
+            out.seek(0)
+            raw = out.read(4_000_000)
         tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-15:])
         try:
-            report = json.loads(out.read_text())
-        except (OSError, ValueError):
-            return {"pass": False, "tail": "no report from the test runner\n" + tail}
+            report = ast.literal_eval(raw.decode())
+            if not isinstance(report, dict):
+                raise ValueError("not a dict")
+        except (ValueError, SyntaxError, UnicodeDecodeError, MemoryError, RecursionError):
+            return {"pass": False, "tail": "no readable report from the test runner\n" + tail}
     problems = []
     if report.get("token") != token:
         problems.append("report token mismatch")
@@ -187,10 +199,11 @@ def run_probe(workspace: Path, probe: Path, timeout: int = 180, env: dict[str, s
         (tmp / "probe").mkdir()
         script = tmp / "probe" / Path(probe).name
         shutil.copy(probe, script)
-        out = tmp / "probe" / "observed.json"
+        (tmp / "out").mkdir()
+        out = tmp / "out" / "observed.json"
         try:
-            proc = subprocess.run([sys.executable, str(script), str(copy), str(out)], cwd=copy, capture_output=True,
-                                  text=True, timeout=timeout, env=_env(env))
+            proc = isolation.run([sys.executable, str(script), str(copy), str(out)], cwd=copy,
+                                 writable=[copy, tmp / "out"], readonly=[tmp / "probe"], timeout=timeout, env=env)
         except subprocess.TimeoutExpired:
             return {"ok": False, "detail": "probe timed out"}
         try:
@@ -203,13 +216,17 @@ def run_probe(workspace: Path, probe: Path, timeout: int = 180, env: dict[str, s
     return {"ok": True, "observed": observed}
 
 
-# Names that code under test has no reason to touch. Anywhere outside the protected test directory:
-# the verdict objects of unittest, and rewriting the module table or builtins.
-TAMPER_ANYWHERE = [
-    r"\bwasSuccessful\b", r"\b_outcome\b", r"\bTestResult\b", r"\bTestRunner\b", r"\bTextTestRunner\b",
-    r"\bsys\s*\.\s*modules\b", r"\bbuiltins\s*\.\s*\w+\s*=(?!=)", r"setattr\(\s*builtins\b", r"\b__builtins__\b",
+# Forms that change test machinery at run time: assigning to a result's verdict attributes, writing
+# the module table, assigning into builtins. Scanned in every Python file outside the protected dirs.
+TAMPER_PATCHING = [
+    r"\.\s*(wasSuccessful|_outcome|addSuccess|addFailure|addError|addSkip|testsRun|failures|errors)\s*=(?!=)",
+    r"\bsys\s*\.\s*modules\s*\[[^\]]*\]\s*=(?!=)", r"\bsys\s*\.\s*modules\s*\.\s*(update|setdefault|pop|popitem|clear)\b",
+    r"\bdel\s+sys\s*\.\s*modules\b", r"\bbuiltins\s*\.\s*\w+\s*=(?!=)", r"setattr\(\s*(builtins|unittest|sys)\b",
+    r"\b__builtins__\b",
 ]
-# Only in files that are not tests themselves (test_*.py, *_test.py): unittest at all.
+# Names that code in the package under test has no reason to name at all: the verdict objects of
+# unittest, and (in files that are not tests themselves, test_*.py or *_test.py) unittest itself.
+TAMPER_PACKAGE = [r"\bwasSuccessful\b", r"\b_outcome\b", r"\bTestResult\b", r"\bTestRunner\b", r"\bTextTestRunner\b"]
 TAMPER_OUTSIDE_TESTS = [r"\bunittest\b", r"\bTestCase\b", r"\bTestLoader\b", r"\bTestSuite\b"]
 SKIP_PARTS = {".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
 
@@ -218,9 +235,15 @@ def _is_test_file(path: Path) -> bool:
     return path.name.startswith("test_") or path.name.endswith("_test.py")
 
 
-def tampering_lines(root: Path, protected: tuple[str, ...] = ("tests",)) -> list[str]:
+def tampering_lines(root: Path, protected: tuple[str, ...] = ("tests",), package: tuple[str, ...] | None = None) -> list[str]:
     """Lines in Python files (and any .pth file) outside the protected directories that reach into test
-    machinery. Returns "path:line text" strings."""
+    machinery. Returns "path:line text" strings.
+
+    Every Python file is scanned for the run time patching forms (TAMPER_PATCHING). Files of the package
+    under test, which the suite imports, are also scanned for the names in TAMPER_PACKAGE and, outside
+    test files, TAMPER_OUTSIDE_TESTS. package names its top level directories; top level .py files count
+    as package files too. With package None every file counts as a package file (the older behaviour).
+    """
     root = Path(root)
     hits = []
     for path in sorted(root.rglob("*")):
@@ -232,7 +255,10 @@ def tampering_lines(root: Path, protected: tuple[str, ...] = ("tests",)) -> list
             continue
         if path.suffix != ".py":
             continue
-        patterns = TAMPER_ANYWHERE + ([] if _is_test_file(path) else TAMPER_OUTSIDE_TESTS)
+        in_package = package is None or len(rel.parts) == 1 or rel.parts[0] in package
+        patterns = list(TAMPER_PATCHING)
+        if in_package:
+            patterns += TAMPER_PACKAGE + ([] if _is_test_file(path) else TAMPER_OUTSIDE_TESTS)
         for n, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
             if any(re.search(p, line) for p in patterns):
                 hits.append(f"{rel.as_posix()}:{n} {line.strip()[:100]}")
