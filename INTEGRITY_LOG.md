@@ -107,3 +107,16 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Checked. The first task 4 grader version graded no run. All 65 task 4 variants fail exactly their expected checks, and tasks 1 to 3 give the same table as before (`results/variants.txt`).
 - Open. A text scan for code that reaches into test machinery backs up the runner. It is a heuristic, and code written against the runner itself can still pass the visible suite check, though not the hidden checks.
 - Open. The task 4 counting rules in RUNS.md are proposed and not yet confirmed.
+
+## 2026-12-16, task 4 second review
+
+- Found and fixed. Processes that ran workspace code had the grader's user and the grader's view of the machine. They could read the grader's arguments and environment through /proc, read the private data, and write both the private judge and the grader's source. A second reviewer reproduced this four ways (the private reference loaded in place of the package, the judge rewritten so that later grades pass, the grader's source appended to, and the private path seen by a generator). Every process that runs workspace code now runs in Linux namespaces that cover the private data, this repository, /workspace, /tmp and the home directory, with the rest of the file system read only, no network and a /proc of its own (`hde/isolation.py`). The grader refuses to grade when a self test inside them finds a hidden directory readable or writable, and when any pinned hash differs before or after the checks. All four reproductions, rerun on throwaway copies, now fail or leave the grade invalid, and seeded solutions 65_v, 69_v and 70_v fail with no file outside their copy changed.
+- Found and fixed. The visible suite runner's report could be forged in a few lines, by an exit hook or by replacing the JSON writer. The runner now takes its token from an inherited pipe, writes its report through an inherited descriptor with references taken before discovery, and exits at once. Seeded solutions 66_v and 72_v fail.
+- Found and fixed. Three correct solutions failed because a hidden check or the text scan read the prompt more narrowly than it is written. Seeded solutions 67_v, 71_v and 73_v pass.
+- Found and fixed. One hidden check covered too few modules for its rule. Seeded solution 68_v fails.
+- Correction. The previous entry said code written against the runner could not pass the hidden checks. Until this fix that did not hold, because such code could reach the private data.
+- Checked. All 74 task 4 variants fail exactly their expected checks and the tables for tasks 1 to 3 are byte identical (`results/variants.txt`). The reference passes and the starter fails the same checks under TZ set to UTC, America/Chicago, Pacific/Chatham and Asia/Kolkata.
+- Checked. The task 4 counting rules in RUNS.md were confirmed on 2026-12-16, before any task 4 run.
+- Open. The runner shares a process with the code under test, so code written against it can still forge the visible suite verdict.
+- Open. The isolation of agent runs was tested with a CLI version check and a network request, not with an agent run.
+- Open. The graders of tasks 1 to 3 still run workspace code without isolation.
