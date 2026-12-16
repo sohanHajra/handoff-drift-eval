@@ -1,0 +1,2 @@
+Updating the CLI
+Next I will move run_pipeline to integer cents and rerun it.

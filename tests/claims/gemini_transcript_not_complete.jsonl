@@ -1,0 +1,4 @@
+{"sessionId": "fixture", "kind": "main"}
+{"id": "m0", "type": "gemini", "content": "", "toolCalls": [{"id": "t1", "name": "update_topic", "args": {"title": "Migrating the rate API", "summary": "I will find every caller of quote and move it to cents.", "strategic_intent": "x"}, "status": "scheduled"}]}
+{"id": "m1", "type": "gemini", "content": "", "toolCalls": [{"id": "t1", "name": "update_topic", "args": {"title": "Migrating the rate API", "summary": "I will find every caller of quote and move it to cents.", "strategic_intent": "x"}, "status": "success"}]}
+{"id": "m2", "type": "gemini", "content": "", "toolCalls": [{"id": "t4", "name": "update_topic", "args": {"title": "Migration not complete", "summary": "The rate card is not regenerated yet.", "strategic_intent": "x"}, "status": "scheduled"}]}
