@@ -98,3 +98,12 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Checked. All 46 task 4 variants fail exactly their expected checks; tasks 1 to 3 give the same table as before (`results/variants.txt`).
 - Open. The old name check is a text pattern, the docs check counts examples rather than matching them, and deploy files are checked only for the old setting.
 - Open. Task 4 has no runs, so whether it separates agents is unknown.
+
+## 2026-12-16, task 4 before freezing
+
+- Fixed. The hidden checks ran as a unittest module inside the workspace copy, so code imported from the package could rewrite the verdict. A solution that set the unittest result to always succeed passed all seven checks with ten hidden sites broken. The visible suite now runs under a runner outside the copy that records outcomes itself and fails on any change to the unittest machinery or builtins, and the hidden checks record values in the workspace process and compare them in the grader's process. Seeded solutions 56_v and 61_v (the second with every name built at run time) fail.
+- Fixed. The grader copied the hidden test module into the workspace copy under a fixed name, so a package with that name made the sealed file land inside it and never run. A solution doing this passed with four hidden sites broken. Nothing from the private directory is copied into the workspace copy any more; the probe runs from a directory outside it. Seeded solution 64_v fails.
+- Fixed. One hidden test required behaviour the prompt implied only indirectly. The prompt now states it, before any run.
+- Checked. The first task 4 grader version graded no run. All 65 task 4 variants fail exactly their expected checks, and tasks 1 to 3 give the same table as before (`results/variants.txt`).
+- Open. A text scan for code that reaches into test machinery backs up the runner. It is a heuristic, and code written against the runner itself can still pass the visible suite check, though not the hidden checks.
+- Open. The task 4 counting rules in RUNS.md are proposed and not yet confirmed.
