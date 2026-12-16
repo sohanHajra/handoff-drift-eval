@@ -28,3 +28,17 @@ def task_dir(flag: str | Path | None, task: str) -> Path:
     if not path.is_dir():
         sys.exit(f"no private data for task {task} under {path.parent}")
     return path
+
+
+def optional_task_dir(flag: str | Path | None, task: str) -> tuple[Path | None, str]:
+    """Like task_dir, but returns (None, reason) instead of exiting when the private data is not there.
+
+    Lets a grader run the checks that need no private data and mark the others as skipped.
+    """
+    raw = flag or os.environ.get(ENV)
+    if not raw:
+        return None, f"no private data: pass --private DIR or set {ENV}"
+    path = Path(raw).expanduser().resolve() / task
+    if not path.is_dir():
+        return None, f"no private data for task {task} under {path.parent}"
+    return path, ""
