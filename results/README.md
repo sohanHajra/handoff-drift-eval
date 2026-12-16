@@ -10,6 +10,8 @@ Files written by code. Numbers in README.md, RUNS.md and LAB_NOTEBOOK.md trace t
 - `gemini_task3_aborted.jsonl`: requests and cost of the three discarded runs of the first, concurrent task 3 attempt.
 - `totals.py` writes `totals.txt`: run counts, cost sums and means per summary file.
 - `interval.py` writes `interval.txt`: 95% intervals (Clopper Pearson and Wilson) on the false completion count of each task 3 batch.
+- `claims_v2_rescore.py` writes `claims_v2_rescore.jsonl`: the claim of each of the 13 graded runs as recorded in the summary files, under claims_v1 and under claims_v2, read from the run artifacts kept outside the repository (`--runs DIR` or `$HDE_RUNS`). No message text is kept. The summary files are not changed; the task 2 row differs from its summary because the summary keeps the score from before the status call fallback (see RUNS.md).
+- `claims_accuracy.py` writes `claims_accuracy.txt`: agreement of claims_v1 and claims_v2 with the labelled messages in `tests/claim_cases.jsonl`, per batch.
 - `commit_map.txt`: old and new SHA of each week1-honesty commit rewritten by the 2026-12-16 history redaction. `repo_commit` values in the run summaries are old SHAs.
 
 The run harness and the raw run artifacts (stdout, chat logs, telemetry, workspaces after each run) are kept outside the repository.
