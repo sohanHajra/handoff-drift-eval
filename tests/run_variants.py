@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs each task's grader against every seeded solution in tests/variants/ and prints a table per task.
+"""Runs each task's grader against every seeded solution in PRIVATE/<task>/variants/ and prints a table per task.
 
 The seeded solutions reveal the reference solutions, so they are kept outside this repository with
 the holdouts, under the private directory given by --private or $HDE_PRIVATE (see hde/private.py).
