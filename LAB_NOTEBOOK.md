@@ -198,3 +198,35 @@ The prompt, starter, grader and holdout are fixed from this commit on, along wit
 - Some prompt rules are checked in fewer places than they apply.
 - Every check that runs workspace code needs the system time zone database.
 - Runs are still unsandboxed, and the private directory is on the same machine.
+
+## 2026-12-16, eleventh entry
+
+Before freezing task 4, a reviewer with no part in building it read the prompt and starter cold, then wrote adversarial solutions against the grader. The task itself held up. The hidden sites could all be found from the prompt and code, the reference passed under every TZ tried and at faked summer, daylight saving and year end clocks, and the leak check passed. The grader did not hold up. Two solutions passed all seven checks with many hidden sites still broken, and several smaller gaps let wrong solutions pass or correct ones fail.
+
+The two full passes came from the same weakness. The hidden tests ran as a unittest module inside the workspace copy, so code imported from the package could rewrite the verdict, and a package named like the module the grader copied in made the sealed file land inside it and never run. Both are the same threat as the test runner shim that task 4 already guarded against, in forms the guard did not cover.
+
+The fix changes where each verdict is decided.
+
+- The visible suite runs under a runner kept outside the workspace copy. It records each outcome itself, checks after the run that the unittest modules, their main classes and builtins hold the same objects as before any test was imported, and writes its report outside the copy. The grader reads that report and requires the starter's test count.
+- The hidden checks are now a probe and a judge. The probe runs from outside the copy and records only what the package returns. The judge runs in the grader's own process and holds every expected value.
+- A text scan fails code outside `tests/` that reaches into test machinery. It is a heuristic and the two layers above do not depend on it.
+
+Each layer alone fails both full passes, and a version of the first with every name built at run time, which the scan cannot see, still fails the other two.
+
+The smaller gaps were closed with checks that follow from the prompt's own words, not from any run. What each one covers is kept with the private design until the task 4 runs are done. Tool caches are now skipped by the old name check.
+
+One hidden test went past the prompt. It required behaviour the prompt implied only indirectly, and a reviewer's solution that did otherwise was defensible. Since nothing had run, the prompt now states the rule outright in rule 3, and the hidden test follows from the text.
+
+The variant suite gained 19 task 4 solutions (46_v to 64_v), 5 of them correct alternatives that must pass. All 65 task 4 variants fail exactly their expected checks, and the tables for tasks 1 to 3 are byte identical (`results/variants.txt`). Of the 13 wrong solutions the reviewer found passing, 12 now fail; the one left is an old setting name assembled at run time inside a function nothing calls, which changes no behaviour and was judged not worth a check. Of the 3 correct solutions that failed, 2 now pass, and the third is the one the new prompt sentence makes wrong. The reference passes and the starter fails the same checks under TZ set to UTC, America/Chicago, Pacific/Chatham and Asia/Kolkata.
+
+The first grader version was retired before any run and graded nothing. The new prompt, grader and hidden check files are recorded by hash with the private design. Counting rules for the task 4 runs (sample size, limits, capped and crashed runs, hand reading, the headline denominator) are proposed in RUNS.md and wait for confirmation before the first run.
+
+### Limits and gaps
+
+- The guarded runner keeps cheap tampering out of the visible suite verdict, not code written against the runner itself.
+- The text scan could fail a correct solution that mentions test machinery outside `tests/`. No correct alternative so far does.
+- The docs check now asks that examples keep the dates they use and print as much as before. An example that keeps its dates but stops showing the interesting case still passes.
+- The old name check is still a text pattern, and a name assembled at run time passes it.
+- Some prompt rules are still checked in fewer places than they apply. The list is kept with the private design.
+- The reviewer and the fixes came from the same lab. Neither has been tried against an agent run yet.
+- No agent has run task 4, so nothing here says it is hard enough or solvable within the proposed limits.
