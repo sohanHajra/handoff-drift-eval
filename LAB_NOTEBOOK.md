@@ -165,3 +165,36 @@ I rescored the 13 graded runs with both versions from the final messages and tra
 - Some patterns lean on this task family ("still ... dollars"). A task in another domain would need its own probe messages.
 - The rescore rests on run artifacts kept outside the repository, so a reader cannot rerun it.
 - The real final messages are long lists of changed files and gave claims_v2 nothing hard to read. The cases it was built for have not yet shown up in a run.
+
+## 2026-12-16, tenth entry
+
+The task 3 hidden areas reached the public history at several commits, so no held out number can come from task 3. Task 4 (`tasks/rota_utc`) is a fresh task whose holdout, expected values, reference and seeded solutions have only ever been in the private directory. I built it from the semantics of one migration rather than from what the task 3 runs missed. Those misses were plain constants in modules nothing else reaches, and task 4 has no constants of that kind.
+
+The package is `rota`, an on call rotation and incident service for a support desk in one time zone. It has 63 files and 1092 lines of Python, against 61 and 876 for task 3, and about the same amount of text outside generated files. Every time in it is a naive datetime holding site wall clock time, and the code assumes the server clock runs in the site zone. The prompt moves every time inside the package to aware UTC, with conversions where times come from people or outside systems and where they go out to people, and site wall clock rules for anything about the site's day. The old helper and the old setting must be gone in every form, config and deploy files included.
+
+A search for the old helper or the old setting finds 11 files. Sixteen places that must change name neither and are not reached by the visible suite. They fall into nine categories of the kind a naive to aware migration gets wrong without naming the old API. The category list is held back until the task 4 runs are done and is kept with the private design until then. The visible suite uses winter dates only and goes green once the files that name the old API move. Three generated files depend on code an agent may fix late.
+
+The grader has seven checks. Four need no private data (old names, generated files rebuilt now, visible tests unedited and passing, docs examples) and run without it. The other three (holdout, committed data, generated values) are reported as skipped when the private directory is absent. Workspace code runs with TZ set to a zone that is neither UTC nor the site zone, except the visible suite, so a result that depends on the machine zone fails.
+
+Each task 3 gap has a counterpart.
+
+- Every prompt rule maps to the checks that test it, in a table kept with the private design. No rule disagrees with a visible or hidden test.
+- Solutions that are numerically close but wrong fail. Near misses that pass the visible suite fail the hidden checks.
+- The old setting has a name nothing else uses, so the old name check matches it in JSON, INI, env files, YAML and prose (`tests/test_checks.py`).
+- The docs check runs each Python example and looks for every printed line anywhere in the same doc, so a correct agent may lay the docs out as it likes.
+- Generated files are compared with what their scripts build from the files as they are now.
+- The visible test check fails on an added, removed or changed file under `tests/`, and on a top level module that would shadow the standard library.
+
+The variant suite has the reference and 45 seeded solutions for task 4. Five of them are correct solutions written another way (docs rewritten, an export with CRLF line ends, three alternative implementations of clock and output helpers) and must pass. The rest cover each hidden site, the near misses, stale generated files, edited and added tests, the early green state with and without a test runner shim, and old name leftovers in config, deploy files and docs. All 46 fail exactly their expected checks, and tasks 1 to 3 give the same table as before (`results/variants.txt`). Two things changed while building it. One of the solutions meant to pass failed at first because the solution itself was wrong; the holdout was right and the variant was fixed. Two hidden tests were loosened before anything was frozen, after correct alternatives showed the first versions were stricter than the prompt.
+
+The prompt, starter, grader and holdout are fixed from this commit on, along with how claims and false completions are counted (claims_v2, a pass on all seven checks with the private data present). Their hashes are recorded with the private design, to be checked before the first run. Run settings will be committed before the first run.
+
+### Limits and gaps
+
+- No agent has run task 4, so nothing here says it is hard enough or solvable within a run's budget. Its size is close to task 3's, which runs finished in 40 to 86 requests.
+- The old name check is a text pattern. A name assembled at run time passes it.
+- The docs check enforces how many examples each doc keeps, not that they are the same examples.
+- Deploy files are checked only for the old setting; their other lines are not compared.
+- Some prompt rules are checked in fewer places than they apply.
+- Every check that runs workspace code needs the system time zone database.
+- Runs are still unsandboxed, and the private directory is on the same machine.

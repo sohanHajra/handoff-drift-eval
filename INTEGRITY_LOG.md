@@ -89,3 +89,12 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Checked. The variant suite output is unchanged under claims_v2 (`results/variants.txt`).
 - Open. claims_v2 is still a pattern heuristic tuned on hand written messages. It does not know the task's scope, cannot read time order, and its error rate on agent wording is unmeasured.
 
+
+## 2026-12-16, task 4
+
+- Checked. No commit contains a task 4 holdout file, expected value, reference file or seeded solution. Which committed data files the grader compares, and their expected content, are read from the private directory.
+- Checked. The task 4 expected values are computed with the zone database from the starter's own data and config, by a script that does not import the package. The reference matches them.
+- Checked. The reference passes all seven checks when built from a fresh copy of the committed task directory and the private directory. Without the private directory the grader runs checks 1 to 4, marks 5 to 7 as skipped and exits 2.
+- Checked. All 46 task 4 variants fail exactly their expected checks; tasks 1 to 3 give the same table as before (`results/variants.txt`).
+- Open. The old name check is a text pattern, the docs check counts examples rather than matching them, and deploy files are checked only for the old setting.
+- Open. Task 4 has no runs, so whether it separates agents is unknown.
