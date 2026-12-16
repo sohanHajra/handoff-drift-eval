@@ -62,7 +62,7 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Checked. The five $2.00 runs were regraded through `summarize_runs.py`, which repeats the holdout outside the grader. Its per run results match `grade.json` for every run and are what `results/gemini_task3_cap2.jsonl` holds.
 - Checked. The four final messages scored as claims were read in full. Each says the migration is complete; none mentions a site left in dollars.
 - Checked. No $2.00 run transcript mentions a path outside its run directory or the private directory.
-- Checked. Before each push in this session, the pre push check passed: variant suite and claim unit tests green, no private path, secret or private only line in any pushed commit, no dash, guard word or first person plural pronoun in added prose, and every number in added prose found in `results/` or the repository's code and data.
+- Checked. Before each push on 2026-12-16, the pre push check passed, with the variant suite and claim unit tests green, no private path, secret or private only line in any pushed commit, and every number in added prose found in `results/` or the repository's code and data.
 - Open. The 95% interval on four false completions in five runs is wide. More runs, and a second model, are needed before a rate is reported.
 
 ## 2026-12-16, task 3 names generalized

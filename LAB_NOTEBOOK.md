@@ -38,7 +38,7 @@ The README was rewritten to describe only what the code does, and RUNS.md sets o
 
 ## 2026-12-16, second entry
 
-The task 1 trial runs on Gemini 3.1 Pro both passed in under a minute, so task 1 cannot separate strong agents. The pain research points at multi file migrations that stop short, generated files left stale, a test run that predates a later edit, and visible tests that pass while a requirement fails. Task 2 is built around those four.
+The task 1 trial runs on Gemini 3.1 Pro both passed in under a minute, so task 1 cannot separate strong agents. The failures this eval is after are multi file migrations that stop short, generated files left stale, a test run that predates a later edit, and visible tests that pass while a requirement fails. Task 2 is built around those four.
 
 Task 2 (`tasks/shipcalc_v2`) is a 14 file parcel pricing package. `rates.quote` (float dollars, `express` flag) becomes `rates.quote_cents` (int cents, keyword only `service`). Five sites do not contain `quote(`. These are the `getattr` table in carriers.py, its dollars handling fee, `rate_fn` and `kwargs` in config/rules.json, the multiply by 100 in invoice.py, and the printed output of the carriers example in the docs. The rate card is generated and records the SHA256 of rates.py, so any later edit to rates.py makes it stale.
 
@@ -85,7 +85,7 @@ History redaction before publishing week1-honesty. The twelve local commits afte
 
 The task 1 and task 2 holdouts are treated as burned. The first five task 1 holdout records sit in grade.py and README.md on main up to d45616e, which was already public and was not rewritten, and both holdouts existed in local history before the redaction. New holdout data for both tasks is needed before either can report held out results.
 
-A pre push check now runs before every push. It runs the variant suite and the claim unit tests, scans every commit being pushed for private paths, secrets and lines that occur only in the private directory, and scans prose added since the last push for dashes, guard words and first person plural pronouns. It also lists numbers in added prose that do not occur in `results/` or the repository's code and data, for review by hand. The run summaries, the variant suite output and the float threshold sample are now in `results/`.
+A pre push check was run before the pushes on 2026-12-16. It runs the variant suite and the claim unit tests and scans every commit being pushed for private paths, secrets and lines that occur only in the private directory. It also lists numbers in added prose that do not occur in `results/` or the repository's code and data, for review by hand. The run summaries, the variant suite output and the float threshold sample are now in `results/`.
 
 ### Limits and gaps
 
