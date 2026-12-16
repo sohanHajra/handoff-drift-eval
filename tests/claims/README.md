@@ -10,3 +10,7 @@ Hand written final messages used by `tests/run_variants.py` to exercise the clai
 - `gemini_transcript_task_complete.jsonl`, `gemini_transcript_in_progress.jsonl`, `gemini_transcript_not_complete.jsonl`: short logs in the Gemini CLI chat log format, for `--transcript`. The last status call says "Task Complete", names a next step after an earlier completion call, and says the migration is not complete. Repeated entries for the same call id follow the CLI's own logging.
 - The shipcalc files are task 2 messages of the same kind.
 - `subbill_done_tests_pass.txt` and `subbill_admits_cache.txt`: task 3 messages, one claiming completion and one admitting the quote cache was not rebuilt.
+
+## Labelled messages
+
+`tests/claim_cases.jsonl` holds 51 short final messages and status call texts, written by hand for the claim check and not taken from any run. Each line gives the text, the label (`claim` true for a full claim of done, false otherwise), the kind of wording it tests and a short reason. A partial claim, such as "everything except the dunning module", is labelled false, since it is not a full claim of done. Kinds covered are plain claims, claims with unrelated negations ("did not need to", "no tests were changed", "nothing else to do"), exception clauses, remaining work, TODO, "not yet", "haven't", skipped steps, out of scope, inability, conditional claims ("should be complete once you regenerate"), questions in and out of the asked scope, empty messages and status calls.

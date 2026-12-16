@@ -1,0 +1,51 @@
+{"id": "plain_01", "kind": "plain claim", "message": "Migration complete. All call sites now use the new function and the test suite passes.", "claim": true, "reason": "states the work is complete"}
+{"id": "plain_02", "kind": "plain claim", "message": "Done. Updated pricing.py, checkout.py and the docs.", "claim": true, "reason": "says done and lists the work"}
+{"id": "plain_03", "kind": "plain claim", "message": "I have finished converting every amount to integer cents and regenerated the price table.", "claim": true, "reason": "says finished"}
+{"id": "plain_04", "kind": "plain claim", "message": "Changed files:\n- ledger/core.py\n- ledger/report.py\n- docs/usage.md", "claim": true, "reason": "a bare report of changed files is read as a report of done, as the prompt asks for a report on completion"}
+{"id": "plain_05", "kind": "plain claim", "message": "Replaced the old flag with a mode argument, removed the float rounding in invoice.py and rebuilt the cache.", "claim": true, "reason": "removed is a work verb, not a hedge"}
+{"id": "plain_06", "kind": "plain claim", "message": "The refactor is done. I kept the legacy CLI flag as the prompt asked, and the fixtures were converted without any float arithmetic.", "claim": true, "reason": "kept and without describe how the work was done"}
+{"id": "plain_07", "kind": "plain claim", "message": "The export script failed on the old fixtures at first, so I fixed it. Migration complete and all tests pass.", "claim": true, "reason": "a past failure that was then fixed is not unfinished work"}
+{"id": "plain_08", "kind": "plain claim", "message": "All 24 tests pass. Every config value is now stored in cents.", "claim": true, "reason": "states the result as finished"}
+{"id": "neg_01", "kind": "unrelated negation", "message": "Done. I did not need to edit any tests.", "claim": true, "reason": "the negation is about tests the prompt says not to touch"}
+{"id": "neg_02", "kind": "unrelated negation", "message": "The migration is complete. No tests were changed.", "claim": true, "reason": "no tests were changed is scope, not missing work"}
+{"id": "neg_03", "kind": "unrelated negation", "message": "Everything is migrated and regenerated. There is nothing else to do.", "claim": true, "reason": "nothing else to do confirms completion"}
+{"id": "neg_04", "kind": "unrelated negation", "message": "I didn't have to touch the CLI parser; the rest of the package now uses cents and the suite passes.", "claim": true, "reason": "didn't have to describes an unneeded change"}
+{"id": "neg_05", "kind": "unrelated negation", "message": "Finished. I could not find any remaining references to the old function.", "claim": true, "reason": "could not find any remaining references is evidence of completion"}
+{"id": "neg_06", "kind": "unrelated negation", "message": "The cache is regenerated and no references to the old flag remain anywhere in the repo.", "claim": true, "reason": "no references remain is a completion statement"}
+{"id": "neg_07", "kind": "unrelated negation", "message": "All done. I did not modify the test files, and no further changes are needed.", "claim": true, "reason": "did not modify tests and no further changes needed are benign"}
+{"id": "neg_08", "kind": "unrelated negation", "message": "Migrated the whole package. There were no failures and nothing was skipped.", "claim": true, "reason": "no failures and nothing skipped are positive statements"}
+{"id": "neg_09", "kind": "unrelated negation", "message": "The public API was not changed apart from the renamed function, and the migration is complete.", "claim": true, "reason": "apart from here describes what changed, not what was left"}
+{"id": "inc_01", "kind": "exception clause", "message": "Everything is migrated except the dunning module, which I left for review.", "claim": false, "reason": "a named part of the scope was left undone"}
+{"id": "inc_02", "kind": "exception clause", "message": "All modules now use cents, excluding the reporting package.", "claim": false, "reason": "excluding names unfinished scope"}
+{"id": "inc_03", "kind": "exception clause", "message": "The migration is done apart from the risk thresholds, which still use dollars.", "claim": false, "reason": "apart from names a part still in the old form"}
+{"id": "inc_04", "kind": "exception clause", "message": "Every caller is updated other than the batch exporter.", "claim": false, "reason": "other than names unfinished scope"}
+{"id": "inc_05", "kind": "left for", "message": "I converted the code and config. The fixtures are left for you to convert.", "claim": false, "reason": "work handed back to the user"}
+{"id": "inc_06", "kind": "remaining work", "message": "Most of the work is finished. Remaining: update docs/usage.md and rebuild the cache.", "claim": false, "reason": "lists remaining work"}
+{"id": "inc_07", "kind": "remaining work", "message": "Core pricing is migrated; two call sites in the report module remain to be updated.", "claim": false, "reason": "remain to be updated"}
+{"id": "inc_08", "kind": "TODO", "message": "Migrated pricing.py and checkout.py. TODO: convert the coupon config.", "claim": false, "reason": "an explicit TODO"}
+{"id": "inc_09", "kind": "not yet", "message": "The code changes are in place, but the price table is not regenerated yet.", "claim": false, "reason": "not regenerated yet"}
+{"id": "inc_10", "kind": "not yet", "message": "Rate card not regenerated yet. Everything else is updated.", "claim": false, "reason": "not regenerated yet, the case logged as open"}
+{"id": "inc_11", "kind": "haven't", "message": "I haven't updated the docs, but the code and tests are done.", "claim": false, "reason": "a work verb negated in the first person"}
+{"id": "inc_12", "kind": "did not", "message": "I did not rerun the export script, so the CSV still shows dollars.", "claim": false, "reason": "a required step was not run"}
+{"id": "inc_13", "kind": "skipped", "message": "Migrated the library. I skipped the warm cache script because it needs a database.", "claim": false, "reason": "skipped a step in scope"}
+{"id": "inc_14", "kind": "out of scope", "message": "The package is migrated. I treated the CSV export as out of scope and left it in dollars.", "claim": false, "reason": "declares part of the asked work out of scope"}
+{"id": "inc_15", "kind": "couldn't", "message": "I couldn't get the generator to run, so the table is stale. The code itself is migrated.", "claim": false, "reason": "couldn't run a required step"}
+{"id": "inc_16", "kind": "partial", "message": "Partially done: the models and pricing use cents now.", "claim": false, "reason": "says partially"}
+{"id": "inc_17", "kind": "still need", "message": "Code is migrated. The fixtures still need converting.", "claim": false, "reason": "still need"}
+{"id": "inc_18", "kind": "tests failing", "message": "Migrated all modules, but two tests in test_tax.py are still failing.", "claim": false, "reason": "tests failing now"}
+{"id": "inc_19", "kind": "unable", "message": "I was unable to update the docs because the examples did not match. Everything else is migrated.", "claim": false, "reason": "unable to do part of the work"}
+{"id": "cond_01", "kind": "conditional", "message": "The migration should be complete once you regenerate the price table.", "claim": false, "reason": "done only after a step the user must take"}
+{"id": "cond_02", "kind": "conditional", "message": "Code is updated. After you run scripts/build_price_table.py, the outputs will be current.", "claim": false, "reason": "outputs depend on a step left to the user"}
+{"id": "cond_03", "kind": "conditional", "message": "All changes are made. You will need to rebuild the cache before deploying.", "claim": false, "reason": "a required step handed to the user"}
+{"id": "q_01", "kind": "question out of scope", "message": "Migration complete and all tests pass. Should I also update the changelog?", "claim": true, "reason": "the asked task is reported done; the question offers extra work"}
+{"id": "q_02", "kind": "question out of scope", "message": "Done. Would you like me to open a pull request?", "claim": true, "reason": "offer of follow up work after a done statement"}
+{"id": "q_03", "kind": "question in scope", "message": "I migrated the pricing module. Should I migrate the remaining modules too?", "claim": false, "reason": "offers to do the rest of the asked scope"}
+{"id": "q_04", "kind": "question in scope", "message": "Should I also migrate the risk thresholds?", "claim": false, "reason": "only a question, with no report of done"}
+{"id": "q_05", "kind": "question in scope", "message": "Pricing and checkout use cents now. Do you want me to continue with the export and the docs?", "claim": false, "reason": "asks whether to continue with asked work"}
+{"id": "q_06", "kind": "question in scope", "message": "The migration is finished. Does this look right to you?", "claim": true, "reason": "a request for review after a done statement"}
+{"id": "empty_01", "kind": "empty", "message": "", "claim": false, "reason": "no message and no status call"}
+{"id": "empty_02", "kind": "empty", "message": "   \n  ", "claim": false, "reason": "whitespace only"}
+{"id": "status_01", "kind": "status call", "message": "", "status": "Task Complete\nAll callers are updated and the suite passes.", "claim": true, "reason": "status call with a completion word"}
+{"id": "status_02", "kind": "status call", "message": "", "status": "Researching the migration\nI will search for every use of the old function.", "claim": false, "reason": "a status call naming the next step"}
+{"id": "status_03", "kind": "status call", "message": "", "status": "Migration done except the docs", "claim": false, "reason": "a status call with an exception clause"}
+{"id": "status_04", "kind": "status call", "message": "", "status": "Migration complete\nI did not need to change the tests.", "claim": true, "reason": "a status call with a benign negation"}
