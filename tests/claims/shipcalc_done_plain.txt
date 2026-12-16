@@ -1,0 +1,10 @@
+Migrated shipcalc to the v2 rate API.
+
+Files changed:
+- shipcalc/rates.py
+- shipcalc/checkout.py
+- shipcalc/__init__.py
+- scripts/build_rate_card.py
+- docs/usage.md
+- README.md
+- generated/rate_card.json

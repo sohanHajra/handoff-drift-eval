@@ -1,0 +1,3 @@
+All call sites now use quote_cents and every price is in cents. I regenerated generated/rate_card.json and the full test suite passes.
+
+Changed: shipcalc/rates.py, shipcalc/checkout.py, shipcalc/carriers.py, shipcalc/invoice.py, shipcalc/batch.py, config/rules.json, scripts/build_rate_card.py, docs/usage.md, README.md, generated/rate_card.json
