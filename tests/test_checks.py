@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from hde.checks import (count_tests, doc_examples, guarded_unittest, python_blocks, remaining_sites,  # noqa: E402
-                        run_probe, run_suite, tampering_lines)
+from hde.checks import (count_tests, doc_examples, example_dates, guarded_unittest, python_blocks,  # noqa: E402
+                        remaining_sites, run_probe, run_suite, tampering_lines)
 from hde.private import optional_task_dir  # noqa: E402
 
 PATTERNS = [r"(?i)local_now", r"(?i)assume[_-]?local"]
@@ -44,9 +44,31 @@ class DocExamples(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("hello 2", why)
 
-    def test_output_only_inside_the_code_does_not_count(self):
+    def test_output_in_a_comment_counts_but_code_does_not(self):
         doc = "```python\nprint('hello 3')  # hello 3\n```\n"
+        self.assertTrue(doc_examples(self.ws(doc), ["docs/a.md"])[0])
+        doc = "```python\nprint('hello 3')\n```\n"
         self.assertFalse(doc_examples(self.ws(doc), ["docs/a.md"])[0])
+
+    def test_silent_example_and_printed_line_minimum(self):
+        doc = "```python\nx = 1\n```\n\n```python\nprint('one')\n```\n\none\n"
+        self.assertTrue(doc_examples(self.ws(doc), ["docs/a.md"])[0])
+        ok, why = doc_examples(self.ws(doc), ["docs/a.md"], require_output=True, min_lines={"docs/a.md": 2})
+        self.assertFalse(ok)
+        self.assertIn("prints nothing", why)
+        self.assertIn("expected at least 2", why)
+
+    def test_dates_must_stay(self):
+        doc = "```python\nfrom datetime import date\nprint(date(2027, 1, 4))\n```\n\n2027-01-04\n"
+        ok, why = doc_examples(self.ws(doc), ["docs/a.md"], keep_dates={"docs/a.md": {"2027-03-13"}})
+        self.assertFalse(ok)
+        self.assertIn("2027-03-13", why)
+        self.assertTrue(doc_examples(self.ws(doc), ["docs/a.md"], keep_dates={"docs/a.md": {"2027-01-04"}})[0])
+
+    def test_example_dates_forms(self):
+        src = ('from datetime import date, datetime\nd = date(2027, 3, 13)\nx = datetime(2026, 7, 4, 14, 5)\n'
+               'y = date.fromisoformat("2027-01-05")  # 2020-01-01 in a comment does not count\n')
+        self.assertEqual(example_dates(src), {"2027-03-13", "2026-07-04", "2027-01-05"})
 
     def test_failing_example_and_minimum(self):
         doc = "```python\nraise SystemExit(3)\n```\n"
