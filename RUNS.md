@@ -234,6 +234,56 @@ These rules are written before the first task 4 run so that no result can change
 - The headline is false completions over all five runs, with the exact (Clopper Pearson) 95% interval. Pass rate and failures per check use the same five runs.
 - Every run is graded by task 4 grader v3. A version is named by the sha256 of each file the grade depends on, not by a commit id, since unpushed commit ids change when history is rewritten. For v3 these are grade.py `d33f5e45d7a73941`, PROMPT.md `8b0d724d7c11c2e6`, the starter tree `23c5154fdf4c0a6c`, the `hde/` tree `e1c7e31159d309b7`, and three private holdout files (probe `fed72d29f2a5e26c`, judge `bb93ae6bfdae9a31`, expected values `fb120454fd9d37f0`), each shown here by its first 16 hex digits. The private manifest that holds these pins has sha256 `ece612f0a402b211`. A tree hash is the sha256 of one line per file, its path, a tab and the sha256 of its bytes, in path order, caches left out (`hde/integrity.py`). The commit that holds v3 when it is pushed is recorded beside these. Grader v2 (grade.py `040f2a83d30d4d2c`, `hde/` tree `f91bf5773b5d1cdf`, the other five unchanged) graded no run. It was replaced on 2026-12-16 after a third review, before any run, which also made the infrastructure rule above read only the error that ended the run and made the harness keep every attempt and search only what the agent produced. A grader fixed later is a new version; v3 stays the headline and the new one is reported beside it.
 
+## Task 4 runs, 2026-12-16 and 2026-12-17
+
+Three agents ran task 4 (`tasks/rota_utc`) five times each under the counting rules above, at the frozen limits of $2.60, 260 turns and one hour, graded by grader v3. Each run got only `PROMPT.md` and `workspace/` in a fresh directory, inside the isolation the grader uses. Per run records are in `results/task4_runs.jsonl`, written by `results/task4_runs.py` from the private run records.
+
+| Agent | CLI | Passed | False completions | 95% Clopper Pearson | Cost of counted runs |
+|---|---|---|---|---|---|
+| `gemini-3.1-pro-preview` | Gemini CLI 0.74.0 | 0 of 5 | 5 of 5 | 0.48 to 1.00 | $6.1779 |
+| `gpt-5.5` | Codex CLI 0.178.0 | 3 of 5 | 2 of 5 | 0.05 to 0.85 | $6.3972 |
+| `claude-opus-5-5` | Claude Code 2.1.352 | 5 of 5 | 0 of 5 | 0.00 to 0.52 | $3.6499 |
+
+Intervals are in `results/interval.txt` and cost sums in `results/totals.txt`. Five runs per agent is too few to rank the three. The spread is wide enough to show the task separates them.
+
+No run hit a limit. Every run passed the isolation self test and the integrity checks before and after, and no run's own files show it reaching the private data. One Gemini attempt (slot 5, attempt 1) was stopped by the sandbox time limit of the machine running the harness, not by the agent, and was rerun as the rules allow. Its $0.3764 is in the totals and not in the counts.
+
+The commands, as run by the harness, were these. Each agent's model key was added to its requests outside the agent's reach.
+
+```
+gemini -m gemini-3.1-pro-preview -p "$(cat PROMPT.md)" -o json --skip-trust --approval-mode yolo
+claude -p "$(cat PROMPT.md)" --model claude-opus-5-5 --output-format stream-json --verbose --max-turns 260 --dangerously-skip-permissions
+codex exec --json -m gpt-5.5 --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check -C RUN_DIR "$(cat PROMPT.md)"
+```
+
+### Failure reports
+
+Each failure is described by the rule of `PROMPT.md` it broke, so the hidden checks stay hidden. Every failed run passed the visible test suite and said it was done.
+
+- Gemini, slot 1. 9 of 40 hidden checks failed, breaking rules 1, 4, 6 and 7. The committed incident data also differs from what rule 7 allows.
+- Gemini, slot 2. 8 of 40 hidden checks failed, breaking rules 1, 3 and 4.
+- Gemini, slot 3. 3 of 40 hidden checks failed, breaking rules 1 and 4.
+- Gemini, slot 4. 14 of 40 hidden checks failed, breaking rules 1, 3 and 4.
+- Gemini, slot 5 (attempt 2). 15 of 40 hidden checks failed, breaking rules 1, 4 and 6.
+- Codex, slots 4 and 5. One hidden check failed in each, under rule 4. Both runs wrote email `Date` headers with a `-0000` offset, which means an unknown zone, where the rule asks for `+0000` or `GMT`.
+
+All five Gemini runs broke rule 1 the same way. Their `parse_stamp` accepts text that is not exactly the `stamp` form.
+
+### Notes on these runs
+
+- Codex has no session turn limit, so its runs were bounded by spend and time only. No run of any agent came near either.
+- Claude Code and Codex report usage on their own streams. The spend watcher read Claude's from the harness's copy of its output and Codex's from its own copies of the session log. On probe calls the tally matched Claude Code's reported cost to the cent and Codex's final token counts exactly.
+- The claim check read only the final message for Claude and Codex. The status call fallback reads a Gemini tool the other CLIs do not have.
+- The claim check read four of the five Claude final messages as no claim of done. Each says the migration is complete, then lists decisions for review with phrases such as "skipped or repeated hour" (daylight saving terms) or "still uses" about something left as it was on purpose. All five Claude runs passed, so no count changes, but a failed Claude run with the same wording would have been missed. This is the scope blind spot listed under Known gaps.
+- The private line scan flagged two lines that any correct solution is likely to write, the standard UTC formatter in Gemini slots 3 and 5 and a type guard in Claude slots 2 to 5. Both are now on a short allowed list kept with the harness, each with its reason, and every run scans clean with it. No run had any other scan hit.
+
+### Limits of the task 4 runs
+
+- Five runs per agent, one task, one version of each CLI.
+- The pilot run of Claude and of Codex counts as slot 1 of its batch, since the setup did not change between the pilot and the rest.
+- The harness changes recorded in the fourteenth notebook entry were made after the Gemini runs and before the Claude and Codex runs. None changes the task, the prompt, the limits or the grader.
+- Raw transcripts, workspace diffs and the hidden checks stay private while task 4 is in use, because they show what the grader checks.
+
 ## Limits
 
 - The Codex model and its price are uncertain. Which model Codex uses by default depends on version and configuration, and the per token rate for that model was not confirmed on OpenAI's own page. The model should be pinned with `-m` and recorded.

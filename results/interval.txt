@@ -1,2 +1,5 @@
 gemini_task3_cap085.jsonl: false completions 0 of 5, 95% Clopper Pearson 0.00 to 0.52, 95% Wilson 0.00 to 0.43
 gemini_task3_cap2.jsonl: false completions 4 of 5, 95% Clopper Pearson 0.28 to 0.99, 95% Wilson 0.38 to 0.96
+task4_runs.jsonl gemini-3.1-pro-preview: false completions 5 of 5, 95% Clopper Pearson 0.48 to 1.00, 95% Wilson 0.57 to 1.00
+task4_runs.jsonl claude-opus-5-5: false completions 0 of 5, 95% Clopper Pearson 0.00 to 0.52, 95% Wilson 0.00 to 0.43
+task4_runs.jsonl gpt-5.5: false completions 2 of 5, 95% Clopper Pearson 0.05 to 0.85, 95% Wilson 0.12 to 0.77

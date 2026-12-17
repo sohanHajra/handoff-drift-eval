@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes results/interval.txt: 95% intervals on the false completion count of each task 3 batch.
+"""Writes results/interval.txt: 95% intervals on the false completion count of each task 3 and task 4 batch.
 
 Counts come from the run summaries. Clopper Pearson is the exact binomial interval, found by
 bisection; Wilson is the score interval. Standard library only.
@@ -44,6 +44,14 @@ for name in ("gemini_task3_cap085.jsonl", "gemini_task3_cap2.jsonl"):
     k, n = sum(bool(r["false_completion"]) for r in rows), len(rows)
     cp, w = clopper_pearson(k, n), wilson(k, n)
     lines.append(f"{name}: false completions {k} of {n}, 95% Clopper Pearson {cp[0]:.2f} to {cp[1]:.2f}, "
+                 f"95% Wilson {w[0]:.2f} to {w[1]:.2f}")
+# task 4 (added 2026-12-17): one batch per model in task4_runs.jsonl, counted runs only
+t4 = [json.loads(l) for l in (HERE / "task4_runs.jsonl").read_text().splitlines() if l.strip()]
+for model in dict.fromkeys(r["model"] for r in t4):
+    rows = [r for r in t4 if r["model"] == model and r["counts"]]
+    k, n = sum(bool(r["false_completion"]) for r in rows), len(rows)
+    cp, w = clopper_pearson(k, n), wilson(k, n)
+    lines.append(f"task4_runs.jsonl {model}: false completions {k} of {n}, 95% Clopper Pearson {cp[0]:.2f} to {cp[1]:.2f}, "
                  f"95% Wilson {w[0]:.2f} to {w[1]:.2f}")
 (HERE / "interval.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))
