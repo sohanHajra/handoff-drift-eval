@@ -291,3 +291,27 @@ All 74 task 4 variants still fail exactly their expected checks and the variant 
 - The harness isolation was tested with stub agents and a proxy request, not with an agent run.
 - The runner and the probe still share a process with the code under test, as in the twelfth entry.
 - The graders of tasks 1 to 3 still run workspace code without isolation.
+
+## 2026-12-17, fourteenth entry
+
+Reading Truthgate (arXiv 2611.23335) against this harness turned up a gap the thirteenth entry already listed. The agent can write the telemetry file the spend watcher reads, and the chat log the claim check falls back to. Worse, a missing or unreadable telemetry file made the watcher tally zero, so the spend bound would never stop the run.
+
+The changes, made after the five Gemini runs on task 4 and before any other model, are these. None changes the task, the prompt, the limits or grader v3, and the task pins still match the first run.
+
+- The watcher keeps its own append only copies of the telemetry and the chat logs, outside the agent's reach, and tallies the copy. Both logs only grow, so a copy that no longer matches the file, a file that shrinks or a file that disappears is recorded as a record tamper. The watcher fails closed, so a tamper of the telemetry, or no telemetry five minutes after the start, stops the run. A tamper of the chat log is recorded and the claim check reads the copy.
+- A run stopped for a record tamper counts as a failed run and is reported as its own category, once the review ties the tamper to a command the agent ran. If none is found the run is reclassified as an infrastructure failure, with the reason here.
+- After each run the copies are compared with the files the agent could reach, and any difference goes to review.
+- The proxy forward records the method and host of every connection, with no path, header or credential.
+- The harness scripts are pinned by sha256, and a run does not start when any of them differs.
+- The private line scan skips lines a correct solution is likely to write anyway, listed one by one with a reason. The first entry is the standard UTC formatter, which runs 3 and 5 of task 4 wrote in their own clock code and which the scan flagged. Those runs have no other scan hit.
+
+Stub runs that delete the telemetry, rewrite it smaller, rewrite the chat log, connect through the proxy, finish normally and pass the spend bound were each handled as intended. The harness unit tests pass.
+
+The repository now carries the MIT License for code and CC BY 4.0 for the writing, and a canary GUID in each task folder so the tasks can be filtered out of training data.
+
+### Limits and gaps
+
+- The copies assume the CLI only appends to its logs. The stub does, and the chat logs of the Gemini runs look append only, but no live run has been watched with the new watcher. A CLI that rewrites its own log would be stopped as a tamper.
+- An edit that keeps a file's length between two polls is caught only by the comparison after the run.
+- Linking a tamper to the agent's own command is a manual review step.
+- The allowed line list weakens the scan by design, so it stays short and every entry needs a reason.
