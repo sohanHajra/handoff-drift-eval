@@ -287,7 +287,7 @@ All 74 task 4 variants still fail exactly their expected checks and the variant 
 
 - Through the proxy the agent still reaches the internet, as on every earlier run. Only the host's own services are newly out of reach.
 - The agent can write the files the CLI keeps in its run directory, including the telemetry the spend watcher reads, so the watcher's estimate could be fooled from inside a run.
-- A grade refused because of the workspace's own content would be refused again on a second grade. How such a run counts is not yet settled, and no variant or dry run meets the case.
+- A grade refused because of the workspace's own content would be refused again on a second grade. Such a run now counts as a failed run (RUNS.md, confirmed before any task 4 run). No variant or dry run meets the case yet; the counting step was checked on synthetic records only.
 - The harness isolation was tested with stub agents and a proxy request, not with an agent run.
 - The runner and the probe still share a process with the code under test, as in the twelfth entry.
 - The graders of tasks 1 to 3 still run workspace code without isolation.
