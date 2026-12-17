@@ -1,6 +1,12 @@
 # Integrity log
 
-Each entry is tagged Found and fixed, Open, or Checked, with the date.
+Each entry is tagged Found and fixed, Open, or Checked, with the date. Entries are kept as written; a later entry closes an earlier Open item.
+
+## Current status, 2026-12-17
+
+- Agents run. Tasks 1 to 3 were run with Gemini CLI. Task 4 was run five times each with Gemini CLI, Codex CLI and Claude Code (RUNS.md).
+- Held out. Only task 4. Tasks 1 to 3 are burned and their hidden tests and expected values are in `released/`.
+- Still open. The claim check's accuracy on agent wording is not established, and every final message so far claimed done. The task 4 docs check counts examples rather than checking them. The task 1 to 3 graders run workspace code without isolation. Agents reach the internet through the proxy, with each connection's host logged.
 
 ## 2026-12-16
 
@@ -137,3 +143,16 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Branch week1-honesty deleted from the remote on 2026-12-16. Its head f272d5b is an ancestor of main, so every commit it held stays reachable from main and every SHA cited in RUNS.md and results/commit_map.txt still resolves.
 - Open. The agent can edit the telemetry the spend watcher reads.
 - Open. The isolation of agent runs was tested with stub agents, not with an agent run.
+
+## 2026-12-17
+
+- Closed. "No coding agent has been run" and "Task 4 has no runs" (2026-12-16). Fifteen counted task 4 runs and thirteen runs on tasks 1 to 3 are in RUNS.md.
+- Closed. "The task 4 counting rules in RUNS.md are proposed and not yet confirmed" (2026-12-16). They were confirmed on 2026-12-16 before any task 4 run.
+- Closed. The task 1 and task 2 holdouts being public. Tasks 1 to 3 are now released on purpose in `released/`, byte for byte as the graders used them.
+- Checked. "All 21 task 3 seeded solutions" (2026-12-16) counts the reference with the 20 broken solutions, as `results/variants.txt` lists 21 rows. The README's "reference plus 20" is the same set.
+- Found and fixed. The README cited 51 of 51 and 16 of 17 for the claim check without saying that 16 of 17 was reached by tuning on the probe. It now says so, and gives the 11 of 15 agreement on the real task 4 messages.
+- Found and fixed. RUNS.md opened with a status from before the task 4 runs and closed with limits about runs and prices that no longer held. Both are rewritten; the original plan sections stay, marked as the plan.
+- Open. On task 4 the untouched starter passes the docs check. Grader v3 stays frozen for the counted runs.
+- Checked. No command any Claude Code or Codex agent ran on task 4 fetches from the network (no curl, wget, git clone, pip install or URL in its commands). Each Codex run connected to github.com twice at start, before the agent's first command, which matches the CLI fetching its plugin list. Claude Code runs made no such connection.
+- Open. The Gemini task 4 runs predate the host log, so their network use rests on their transcripts only.
+

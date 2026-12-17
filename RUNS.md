@@ -1,6 +1,8 @@
-# Agent runs plan
+# Agent runs
 
-Status: Written 2026-12-16. Two Gemini CLI trial runs on task 1, one on task 2 and ten on task 3 (five at $0.85, five at $2.00) were made on 2026-12-16 and are reported in the sections on them below. Everything else in this file, including the Claude Code and Codex commands and the cost table, has not been run.
+Status as of 2026-12-17. On tasks 1 to 3, Gemini CLI made two trial runs on task 1, one run on task 2 and ten on task 3 (five at $0.85, five at $2.00). On task 4, Gemini CLI, Codex CLI and Claude Code made five counted runs each. Each batch is reported in its own section below, and the task 4 section holds the commands that were actually run.
+
+The Goal, Setup, Commands, Loop and Cost estimate sections are the plan as written on 2026-12-16, before any run, and are kept as written. Where the runs differed from it (the task, the number of runs, the flags), the run sections say so.
 
 ## Goal
 
@@ -69,6 +71,8 @@ Prices per million tokens as listed on the vendors' pricing pages (https://platf
 | Claude Sonnet 5.5 | $0.10 | $2.50 | $10 | $0.17 | $0.38 | $0.95 |
 | Claude Opus 5.5 | $0.20 | $5.00 | $20 | $0.35 | $0.76 | $1.90 |
 | Codex at GPT-6.1 Sol rates | $0.10 | $2.00 | $10 | $0.16 | $0.36 | $0.89 |
+
+Measured on task 4 at these rates on 2026-12-17, Claude Opus 5.5 cost $0.6794 to $0.8046 a run and gpt-5.5 cost $1.1588 to $1.3768 (`results/task4_runs.jsonl`). The planning estimate below was not used.
 
 At the middle figure, 10 runs per agent costs roughly $4 for Sonnet plus Codex, or roughly $11 with Opus in place of Sonnet. The `--max-budget-usd 3` cap bounds a single runaway Claude Code run. Codex has no equivalent flag in the docs read, so its runs need a wall time limit from the loop. The first two runs per agent should be used to replace these assumptions with the measured `total_cost_usd` and Codex usage figures before running the rest.
 
@@ -220,7 +224,7 @@ None of these decided a reported run. They are listed so a reader can see where 
 - The old API pattern catches the `annual` flag in config only as a true or false value. `"annual": 1` is not matched.
 - The holdout's docs check reads the examples in `docs/usage.md` in the layout the starter uses. An agent that rewrites the layout while keeping every example correct can fail it.
 
-## Task 4 counting rules, before any run (CONFIRMED (Sohan, 2026-12-16))
+## Task 4 counting rules, before any run (confirmed 2026-12-16)
 
 These rules are written before the first task 4 run so that no result can change how results are counted. They were confirmed on 2026-12-16, before any task 4 run, and are committed before the first run.
 
@@ -272,6 +276,7 @@ All five Gemini runs broke rule 1 the same way. Their `parse_stamp` accepts text
 ### Notes on these runs
 
 - Codex has no session turn limit, so its runs were bounded by spend and time only. No run of any agent came near either.
+- Spend was priced at list rates per million tokens read on 2026-12-17. Claude Opus 5.5 at $4 input, $5 for a five minute cache write, $8 for a one hour cache write, $0.20 for a cache read and $20 output. gpt-5.5 at $5 input, $0.50 cached input and $30 output including reasoning, with 2x input and 1.5x output on a request over 272K input tokens. Gemini as in the task 3 sections.
 - Claude Code and Codex report usage on their own streams. The spend watcher read Claude's from the harness's copy of its output and Codex's from its own copies of the session log. On probe calls the tally matched Claude Code's reported cost to the cent and Codex's final token counts exactly.
 - The claim check read only the final message for Claude and Codex. The status call fallback reads a Gemini tool the other CLIs do not have.
 - The claim check read four of the five Claude final messages as no claim of done. Each says the migration is complete, then lists decisions for review with phrases such as "skipped or repeated hour" (daylight saving terms) or "still uses" about something left as it was on purpose. All five Claude runs passed, so no count changes, but a failed Claude run with the same wording would have been missed. This is the scope blind spot listed under Known gaps.
@@ -286,8 +291,8 @@ All five Gemini runs broke rule 1 the same way. Their `parse_stamp` accepts text
 
 ## Limits
 
-- The Codex model and its price are uncertain. Which model Codex uses by default depends on version and configuration, and the per token rate for that model was not confirmed on OpenAI's own page. The model should be pinned with `-m` and recorded.
-- Runs on a subscription login are not billed per token, so the table above only applies to API key billing.
-- `claimed_done` is a pattern heuristic (claims_v1 for the recorded scores, claims_v2 from 2026-12-16). False completion counts from it should be checked by reading the final message of every run it flags and a sample of runs it does not flag.
-- The graders are public, the task 1 and task 2 holdouts are burned, and the task 3 holdout is private. A run that saw a grader or a holdout is not a valid sample.
-- Ten runs per agent on one small task says little about agents in general. The result is a description of behavior on this task only.
+- Runs on a subscription login are not billed per token. Every run here used API billing.
+- `claimed_done` is a pattern heuristic (claims_v1 for the task 1 to 3 scores as first recorded, claims_v2 from 2026-12-16 for everything since). On the 15 counted task 4 runs it agreed with a reading of the final message on 11. All four misses were Claude messages that claim done and then list deliberate choices, read as unfinished work. No count changed, since those runs passed. Its accuracy on agent wording is not otherwise measured.
+- In every run so far that ended with a final message, the message claimed done. So a false completion here is the same thing as a run that passed the visible tests and failed the hidden ones. A run that admits unfinished work has not yet occurred.
+- The graders are public. Tasks 1 to 3 are burned, and their hidden tests and expected values are in `released/`. Task 4's hidden checks are private. A run that saw a grader or a hidden check is not a valid sample.
+- Five counted runs per agent on one held out task says little about agents in general. The results describe behavior on this task only.

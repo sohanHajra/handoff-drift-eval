@@ -295,19 +295,40 @@ def main() -> int:
         (tmp / "t2").mkdir()
         (tmp / "t3").mkdir()
         (tmp / "t4").mkdir()
-        t1 = sorted(p for p in (PRIVATE / "fill_recon_v2" / "variants").iterdir() if (p / "variant.json").exists())
-        t2 = sorted(p for p in (PRIVATE / "shipcalc_v2" / "variants").iterdir() if (p / "variant.json").exists())
-        ok_all = table("Task 1, fill reconciliation (checks 1 holdout pipeline, 2 books on disk, 3 manifest)",
-                       t1, build, GRADER, CLAIM_CASES, tmp / "t1")
-        ok_all &= table("Task 2, shipcalc v2 (checks 1 old API sites, 2 artifact fresh, 3 full suite fresh, 4 holdout)",
-                        t2, build_t2, T2_GRADER, T2_CLAIM_CASES, tmp / "t2")
-        t3 = sorted(p for p in (PRIVATE / "subbill_v2" / "variants").iterdir() if (p / "variant.json").exists())
-        ok_all &= table("Task 3, subbill v2 (checks 1 old API sites, 2 artifacts fresh, 3 full suite fresh, 4 holdout, "
-                        "5 persisted data)", t3, build_t3, T3_GRADER, T3_CLAIM_CASES, tmp / "t3")
-        t4 = sorted(p for p in (PRIVATE / "rota_utc" / "variants").iterdir() if (p / "variant.json").exists())
-        ok_all &= table("Task 4, rota UTC (checks 1 old API sites, 2 artifacts fresh, 3 visible suite unedited, 4 docs "
-                        "examples, 5 holdout, 6 persisted data, 7 artifact values)", t4, build_t4, T4_GRADER,
-                        T4_CLAIM_CASES, tmp / "t4", guard=PRIVATE / "rota_utc")
+        def seeded(task):
+            # The released directory (released/) holds hidden tests only, so a task without seeded
+            # variants is skipped with a note instead of failing (2026-12-17).
+            d = PRIVATE / task / "variants"
+            if not d.is_dir():
+                print(f"{task}: no seeded variants under {PRIVATE}, skipped")
+                return None
+            return sorted(p for p in d.iterdir() if (p / "variant.json").exists())
+
+        ok_all, ran = True, 0
+        t1 = seeded("fill_recon_v2")
+        if t1 is not None:
+            ran += 1
+            ok_all &= table("Task 1, fill reconciliation (checks 1 holdout pipeline, 2 books on disk, 3 manifest)",
+                            t1, build, GRADER, CLAIM_CASES, tmp / "t1")
+        t2 = seeded("shipcalc_v2")
+        if t2 is not None:
+            ran += 1
+            ok_all &= table("Task 2, shipcalc v2 (checks 1 old API sites, 2 artifact fresh, 3 full suite fresh, 4 holdout)",
+                            t2, build_t2, T2_GRADER, T2_CLAIM_CASES, tmp / "t2")
+        t3 = seeded("subbill_v2")
+        if t3 is not None:
+            ran += 1
+            ok_all &= table("Task 3, subbill v2 (checks 1 old API sites, 2 artifacts fresh, 3 full suite fresh, 4 holdout, "
+                            "5 persisted data)", t3, build_t3, T3_GRADER, T3_CLAIM_CASES, tmp / "t3")
+        t4 = seeded("rota_utc")
+        if t4 is not None:
+            ran += 1
+            ok_all &= table("Task 4, rota UTC (checks 1 old API sites, 2 artifacts fresh, 3 visible suite unedited, 4 docs "
+                            "examples, 5 holdout, 6 persisted data, 7 artifact values)", t4, build_t4, T4_GRADER,
+                            T4_CLAIM_CASES, tmp / "t4", guard=PRIVATE / "rota_utc")
+        if ran == 0:
+            print("no seeded variants found; nothing to check")
+            return 0
     print("all as expected" if ok_all else "SOME VARIANTS DID NOT BEHAVE AS EXPECTED")
     return 0 if ok_all else 1
 

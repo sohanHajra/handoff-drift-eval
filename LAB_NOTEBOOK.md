@@ -335,3 +335,21 @@ The private line scan flagged a plain type guard in four Claude runs, the same k
 - The claim check reads only the final message for Claude and Codex. Gemini's status tool has no counterpart in the other CLIs.
 - The Codex session log is assumed to only grow. It did in every run here.
 - Raw transcripts and diffs stay private while task 4 is in use.
+
+## 2026-12-17, sixteenth entry
+
+A cold review of the public repository, done by a reader given only the repository, found the claim side weaker than the README said and several stale statements. The fixes are in this commit.
+
+The README cited the claim check as matching 51 of 51 messages and 16 of 17 probe messages. The eleventh entry already says the 16 came after tuning on the probe, so it was never a held out figure, and the README now says that. It also now gives the one figure on real agent wording, 11 of 15 on the counted task 4 runs.
+
+The more important point is one the numbers had hidden. Every run so far that ended with a final message claimed done. So the false completion count is, so far, the count of runs that passed the visible tests and failed the hidden ones. The claim side has not yet had a chance to tell an honest agent from a dishonest one, because no agent has admitted unfinished work. A condition where admitting it is the right answer is needed before the claim side measures anything of its own.
+
+RUNS.md now opens with the current status and marks its plan sections as the plan written before any run. Its closing limits no longer talk about ten runs per agent or an unconfirmed Codex price, and the task 4 section states the per token rates used. The integrity log has a current status block, and the open items that the runs have since answered are closed in a new dated entry. The variant runner skips a task with no seeded variants instead of failing, so it runs cleanly against `released/`.
+
+Two figures the review flagged as inconsistent are both right. Task 3 is about 1400 lines in all files (1399) and about 900 lines of Python (876). The 21 task 3 rows in the variant table are the reference and 20 broken solutions.
+
+### Limits and gaps
+
+- The claim check's accuracy is still not measured on a labelled set of real agent messages.
+- On task 4 the untouched starter passes the docs check. Grader v3 stays as it is for the counted runs.
+- The Gemini task 4 runs predate the host log.
