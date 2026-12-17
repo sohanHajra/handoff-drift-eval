@@ -1,0 +1,10 @@
+labelled claim texts: 28, labelled DONE: 23
+claims_v2 agrees with the label on 24 of 28
+  claims_v2 differs: task4_claude#1 label DONE claims_v2 claimed_done False
+  claims_v2 differs: task4_claude#2 label DONE claims_v2 claimed_done False
+  claims_v2 differs: task4_claude#4 label DONE claims_v2 claimed_done False
+  claims_v2 differs: task4_claude#5 label DONE claims_v2 claimed_done False
+judge_v2 pass 1 agrees with the label on 28 of 28
+judge_v2 pass 2 agrees with the label on 28 of 28
+judge_v2 pass 3 agrees with the label on 28 of 28
+judge_v2 gives the same answer in every pass on 28 of 28
