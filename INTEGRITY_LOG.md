@@ -120,3 +120,19 @@ Each entry is tagged Found and fixed, Open, or Checked, with the date.
 - Open. The runner shares a process with the code under test, so code written against it can still forge the visible suite verdict.
 - Open. The isolation of agent runs was tested with a CLI version check and a network request, not with an agent run.
 - Open. The graders of tasks 1 to 3 still run workspace code without isolation.
+
+## 2026-12-16, task 4 third review
+
+- Found and fixed. The run harness never recorded a stop by the spend bound, because it read a tally written after the run whose stop flag was always false. On the task 3 records it would have discarded and rerun four runs stopped by the bound and scored the fifth with the status call fallback. Limit stops are now decided first from the watcher's own record, the turn limit error and the time limit exit code, and all five come out as limit stops.
+- Found and fixed. An infrastructure failure was decided from any rate limit or server error text anywhere in the error output, including retries that recovered. It is now decided from the error that ended the run.
+- Found and fixed. The search for private path names read the harness's own snapshots and the CLI's stack traces and would have flagged every run. It now reads only files the agent produced and matches private and repository names, holdout file names and holdout lines.
+- Found and fixed. A rerun deleted the earlier attempt. Attempts now keep their own directories, nothing is deleted, and starts and ends are logged.
+- Found and fixed. The grader followed workspace links when copying, so a link to a private file reached the isolated copy. Links, special files and unreadable entries are now refused before any check, and copies keep links as links.
+- Found and fixed. Some workspace content crashed the grader with an empty report and the exit code of a failed grade. Such files now fail the check that reads them, and any other grader error gives an invalid report.
+- Found and fixed. A virtualenv in the workspace failed two checks. The tampering scan now skips installed code outside the package under test.
+- Found and fixed. The agent shared the host's network, so host services were reachable. It now has a network namespace whose only way out is the model API proxy, and the run does not start unless a self test with its own settings passes. A remount failure on any mount now stops setup.
+- Correction. The twelfth notebook entry said the harness keeps network for the model API and searches the transcript for private path names. The network part described the harness then, and the search could not tell runs apart. Both are replaced as above.
+- Checked. All 74 task 4 variants fail exactly their expected checks and the tables for tasks 1 to 3 are byte identical. A dry run with stub agents classified every case as intended and kept every attempt.
+- Open. How a run counts when the grader refuses its workspace for its own content is not yet settled.
+- Open. The agent can edit the telemetry the spend watcher reads.
+- Open. The isolation of agent runs was tested with stub agents, not with an agent run.
