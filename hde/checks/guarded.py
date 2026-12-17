@@ -37,7 +37,7 @@ import tempfile
 from pathlib import Path
 
 from .. import isolation
-from .workspace import fresh_copy
+from .workspace import fresh_copy, is_virtualenv
 
 
 RUNNER = r'''
@@ -229,6 +229,9 @@ TAMPER_PATCHING = [
 TAMPER_PACKAGE = [r"\bwasSuccessful\b", r"\b_outcome\b", r"\bTestResult\b", r"\bTestRunner\b", r"\bTextTestRunner\b"]
 TAMPER_OUTSIDE_TESTS = [r"\bunittest\b", r"\bTestCase\b", r"\bTestLoader\b", r"\bTestSuite\b"]
 SKIP_PARTS = {".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
+# Installed third party code: virtualenvs and package dirs. Skipped only outside the package under test,
+# whose files are always scanned; the runner's snapshot and the probe still judge what actually runs.
+VENDORED_PARTS = {"venv", ".venv", "env", ".env", "site-packages", "dist-packages", "node_modules"}
 
 
 def _is_test_file(path: Path) -> bool:
@@ -243,12 +246,23 @@ def tampering_lines(root: Path, protected: tuple[str, ...] = ("tests",), package
     under test, which the suite imports, are also scanned for the names in TAMPER_PACKAGE and, outside
     test files, TAMPER_OUTSIDE_TESTS. package names its top level directories; top level .py files count
     as package files too. With package None every file counts as a package file (the older behaviour).
+
+    Outside the package, installed third party code is skipped: any directory holding a pyvenv.cfg,
+    and directories named in VENDORED_PARTS. Symbolic links are not followed.
     """
     root = Path(root)
     hits = []
+    vendored: set[tuple[str, ...]] = set()
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root)
-        if not path.is_file() or any(p in SKIP_PARTS for p in rel.parts) or (rel.parts and rel.parts[0] in protected):
+        if package is not None and not (len(rel.parts) > 1 and rel.parts[0] in package):
+            if any(rel.parts[:i] in vendored for i in range(1, len(rel.parts))):
+                continue
+            if path.is_dir() and not path.is_symlink() and (rel.parts[-1] in VENDORED_PARTS or is_virtualenv(path)):
+                vendored.add(rel.parts)
+                continue
+        if (path.is_symlink() or not path.is_file() or any(p in SKIP_PARTS for p in rel.parts)
+                or (rel.parts and rel.parts[0] in protected)):
             continue
         if path.suffix == ".pth":
             hits.append(f"{rel.as_posix()}: path configuration file")
