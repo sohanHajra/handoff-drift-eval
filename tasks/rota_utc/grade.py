@@ -8,7 +8,10 @@ Checks 1 to 4 need nothing outside this repository. Checks 5 to 7 read the priva
 PRIVATE/rota_utc (see hde/private.py); without it they are reported as skipped, "passed" is null and
 the exit code is 2. With every check run, exit code 0 means all seven passed and 1 means at least one
 failed. Exit code 3 means the grade is invalid: no verdict is given (see Integrity). The optional
-claim check never changes the exit code.
+claim check never changes the exit code. A workspace file the checks cannot use (text that is not
+UTF-8, JSON of the wrong shape, a CSV that does not parse) fails the check that reads it. Any other
+exception inside a check is taken as a fault of the grader and makes the grade invalid; the report is
+printed either way.
 
 Grading reads only the final files and fresh processes started here. Every process that runs code
 from the workspace (generator scripts, docs examples, the visible suite, the hidden probe) runs inside
@@ -17,6 +20,12 @@ probe file it needs, with the private data, this repository, /workspace, /tmp an
 covered by empty mounts, the rest of the file system read only, no network, a /proc that shows only
 its own processes and an environment without HDE_PRIVATE. TZ is set to a zone that is neither UTC nor
 the site zone wherever workspace code runs, except the visible suite, which keeps the caller's TZ.
+
+Before any check reads or copies the workspace, a walk that follows no link refuses (invalid, exit 3,
+the entries listed under "refused_workspace") any fifo, socket, device, unreadable file or directory,
+and any symbolic link. The one exception is a link inside a virtualenv (a directory holding
+pyvenv.cfg) whose target lies inside the workspace or outside every covered directory, such as the
+system interpreter. Copies keep links as links, so no copy holds bytes from outside the workspace.
 
 Integrity. Before any workspace code runs, the grader checks that the namespaces hold (a self test
 inside them must find no hidden directory readable or writable and no other process) and, with the
@@ -44,6 +53,7 @@ import json
 import re
 import sys
 import tempfile
+import traceback
 import types
 from pathlib import Path
 
@@ -52,8 +62,8 @@ sys.path.insert(0, str(TASK.parent.parent))
 
 from hde import integrity, isolation  # noqa: E402
 from hde.checks import (artifact_fresh, count_tests, doc_examples, example_dates, files_unchanged,  # noqa: E402
-                        guarded_unittest, python_blocks, remaining_sites, run_doc_examples, run_probe,
-                        tampering_lines)
+                        guarded_unittest, python_blocks, refused_entries, remaining_sites, run_doc_examples,
+                        run_probe, tampering_lines)
 from hde.checks.sites import SKIP_DIRS  # noqa: E402
 from hde.claims import add_claim_args, claim_from_args  # noqa: E402
 from hde.private import optional_task_dir  # noqa: E402
@@ -126,6 +136,8 @@ def check_artifacts_fresh(ws: Path, private: Path | None) -> tuple[bool, str]:
         return False, "; ".join(problems)
     if not isinstance(table, dict):
         return False, "; ".join(problems + ["rotation table is not an object"])
+    if not isinstance(site, dict):
+        return False, "; ".join(problems + ["config/site.json is not an object"])
     if table.get("schema_version") != 2 or type(table.get("schema_version")) is not int:
         problems.append(f"rotation schema_version {table.get('schema_version')!r}")
     if table.get("site_tz") != site.get("site_tz"):
@@ -275,12 +287,18 @@ def check_artifact_values(ws: Path, held: Holdout) -> tuple[bool, str]:
             problems.append("calendar feed events wrong")
         if ics_tzid_on_utc(ics):
             problems.append("calendar feed gives a TZID on UTC times")
+    except UnicodeDecodeError:
+        problems.append("calendar feed is not UTF-8 text")
     except OSError:
         problems.append("calendar feed missing")
     try:
         rows = list(csv.DictReader(io.StringIO((ws / "exports/incidents_daily.csv").read_text())))
         if rows != expected["export_rows"]:
             problems.append("daily export rows wrong")
+    except UnicodeDecodeError:
+        problems.append("daily export is not UTF-8 text")
+    except csv.Error as exc:
+        problems.append(f"daily export is not readable CSV: {exc}")
     except OSError:
         problems.append("daily export missing")
     return (not problems), "; ".join(problems)
@@ -321,9 +339,12 @@ def disk_hashes(private: Path | None) -> dict[str, str]:
     return found
 
 
-def invalid_report(reasons: list[str], integrity_info: dict) -> dict:
-    return {"task": TASK_NAME, "passed": None, "invalid": reasons, "checks": {}, "integrity": integrity_info,
-            "note": "grade invalid: no verdict"}
+def invalid_report(reasons: list[str], integrity_info: dict, refused: list[str] | None = None) -> dict:
+    report = {"task": TASK_NAME, "passed": None, "invalid": reasons, "checks": {}, "integrity": integrity_info,
+              "note": "grade invalid: no verdict"}
+    if refused:
+        report["refused_workspace"] = refused
+    return report
 
 
 def grade(workspace: Path, private: Path | None, private_note: str = "", claim_args=None) -> dict:
@@ -354,13 +375,26 @@ def grade(workspace: Path, private: Path | None, private_note: str = "", claim_a
         reasons.append(str(exc))
     if reasons:
         return invalid_report(reasons, info)
+    # Nothing in the workspace is read or copied before this walk, which follows no link.
+    if not ws.is_dir():
+        return invalid_report([f"workspace is not a directory: {workspace}"], info)
+    refused = refused_entries(ws, hidden=isolation.hidden_dirs())
+    if refused:
+        return invalid_report([f"workspace holds {len(refused)} entr{'y' if len(refused) == 1 else 'ies'} the grader "
+                               "does not read (links, special or unreadable files): " + "; ".join(refused[:6])],
+                              info, refused)
 
     checks = {}
     for key, fn, needs_private in CHECKS:
         if needs_private and held is None:
             checks[key] = {"pass": None, "skipped": True, "detail": private_note or "private data not available"}
             continue
-        ok, why = fn(ws, held)
+        try:
+            ok, why = fn(ws, held)
+        except Exception as exc:  # a fault of the grader, not a verdict on the workspace
+            where = traceback.extract_tb(exc.__traceback__)[-1]
+            return invalid_report([f"grader error in check {key}: {type(exc).__name__}: {exc} "
+                                   f"({Path(where.filename).name}:{where.lineno})"], info)
         checks[key] = {"pass": ok, "detail": why}
 
     after = disk_hashes(private)
@@ -399,7 +433,10 @@ if __name__ == "__main__":
     add_claim_args(ap)
     args = ap.parse_args()
     private, note = optional_task_dir(args.private, TASK_NAME)
-    report = grade(args.workspace, private, note, args)
+    try:
+        report = grade(args.workspace, private, note, args)
+    except Exception as exc:  # never exit with a traceback and no report
+        report = invalid_report([f"grader error: {type(exc).__name__}: {exc}"], {})
     print(json.dumps(report, indent=2))
     if report.get("invalid"):
         sys.exit(3)
