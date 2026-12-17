@@ -73,3 +73,9 @@ As of 2026-12-16 there are four tasks with graders and 13 agent runs, all Gemini
 - `tasks/`, prompts, starter workspaces and graders for tasks 2, 3 and 4. Task 1 sits at the top level (`PROMPT.md`, `workspace/`, `grade.py`).
 - `results/`, outputs written by code. The numbers in this README come from there.
 - `hde/`, the shared checks and the claim heuristic.
+
+## License
+
+The code (the `hde/` checks, the graders and the harness scripts) is under the [MIT License](LICENSE). The writing, notes, task prompts and results are under [CC BY 4.0](LICENSE-CC-BY-4.0), so they can be reused with credit.
+
+Each task folder holds a `CANARY.txt` with the canary GUID `hde:54505f33-664c-4b7f-b3d6-9421da100531`. Please keep these tasks out of training data. A model that has seen them is no longer being tested on them.
