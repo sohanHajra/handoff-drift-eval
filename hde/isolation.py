@@ -5,7 +5,7 @@ hidden probe) and every agent run goes through run() or command() here. The comm
 Linux user, mount, pid and (unless asked otherwise) network namespaces, made with `unshare`, which an
 ordinary user can do on this machine. Before the command starts, a setup step inside the namespaces:
 
-- remounts every existing mount read only,
+- remounts every existing mount read only, and stops (the command never starts) if any one fails,
 - mounts an empty tmpfs over each hidden directory: /tmp, /var/tmp, /dev/shm, $HOME, /workspace, the
   hde repository this module lives in, the private data directory when one is registered, and any
   directory named in HDE_ISOLATION_HIDE (colon separated) or passed by the caller,
@@ -15,12 +15,23 @@ ordinary user can do on this machine. Before the command starts, a setup step in
   above are locked: the command can neither unmount the tmpfs layers nor remount anything writable.
 
 The command sees a fresh /proc that holds only its own processes, so the grader's arguments and
-environment are not readable. Its environment is the caller's minus HDE_PRIVATE, minus any variable
-whose value names a hidden directory; an argument that names a hidden directory is refused.
+environment are not readable. Its environment is PATH, TZ, locale, TERM, USER, LOGNAME, HOME and
+PYTHONHASHSEED from the caller (all of the caller's with inherit_env) plus what the caller adds, minus
+HDE_PRIVATE and minus any variable whose value names the repo, the private data or a protected
+directory (the whole variable is dropped). An argument or working directory that names one of those
+is refused; other hidden paths, such as a probe file under /tmp that is bound back in, are allowed.
 
-verify() runs a short self test inside the namespaces and returns what it found. A grader calls
-require() before it runs any workspace code; if the namespaces cannot be made, or the self test finds
-a hidden path readable or writable, require() raises IsolationError and the grader refuses to grade.
+Network. By default the command gets a network namespace of its own with no interface up but
+loopback, so it reaches nothing. network=True keeps the caller's. forward= gives it its own namespace
+with loopback up and one port there copied to a unix socket the caller binds in, so it reaches exactly
+what a forwarder outside connects that socket to (an agent run uses this for its model API proxy).
+
+verify() runs a short self test inside the namespaces and returns what it found: hidden paths listed
+or written, environment values naming protected paths, other processes, writable system dirs, any
+mount still writable other than the writable binds, the tmpfs layers and /proc, and the network
+namespace and interfaces. A caller can run it with the exact options of the command it is about to
+start. A grader calls require() before it runs any workspace code; if the namespaces cannot be made, or
+the self test finds any of the above, require() raises IsolationError and the grader refuses to grade.
 
 What this does not cover: code inside the command can still read and change everything the command
 itself can (the probe's own inputs, the runner's own state), and the kernel, CPU time and the bound
@@ -100,8 +111,52 @@ def clean_env(env: dict[str, str] | None = None, extra: tuple[str | Path, ...] =
     return full
 
 
+# Run inside the network namespace of a command started with forward=: copies each connection made to
+# a loopback port (whose listening socket is inherited as argv[1]) to the unix socket argv[2], which a
+# forwarder outside the namespaces connects on to the one host the command may reach (a proxy).
+FORWARD = r"""# hde-forward
+import os, socket, sys, threading
+lsock = socket.socket(fileno=int(sys.argv[1]))
+path = sys.argv[2]
+
+def pump(a, b):
+    try:
+        while True:
+            data = a.recv(65536)
+            if not data:
+                break
+            b.sendall(data)
+    except OSError:
+        pass
+    for s, how in ((b, socket.SHUT_WR), (a, socket.SHUT_RD)):
+        try:
+            s.shutdown(how)
+        except OSError:
+            pass
+
+def serve(c):
+    u = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        u.connect(path)
+    except OSError:
+        c.close()
+        return
+    t = threading.Thread(target=pump, args=(u, c), daemon=True)
+    t.start()
+    pump(c, u)
+    t.join()
+    c.close()
+    u.close()
+
+while True:
+    conn, _ = lsock.accept()
+    threading.Thread(target=serve, args=(conn,), daemon=True).start()
+"""
+
+
 SETUP = r'''
 import ctypes, json, os, sys
+FORWARD = __FORWARD__
 spec = json.loads(os.environ.pop("HDE_ISOLATION_SPEC"))
 libc = ctypes.CDLL(None, use_errno=True)
 RDONLY, NOSUID, NODEV, NOEXEC, REMOUNT, BIND = 1, 2, 4, 8, 32, 4096
@@ -137,11 +192,7 @@ fds = [(os.open(b["src"], os.O_PATH), b) for b in spec["binds"]]
 for point, flags in mounts():
     if point == "/proc" or point.startswith("/proc/"):
         continue
-    try:
-        mount(None, point, None, REMOUNT | BIND | RDONLY | (flags & ~RDONLY))
-    except OSError:
-        if point == "/":
-            raise
+    mount(None, point, None, REMOUNT | BIND | RDONLY | (flags & ~RDONLY))
 for d in spec["hide"]:
     mount("hde", d, "tmpfs", NOSUID | NODEV, "mode=755,size=256m")
 for fd, b in fds:
@@ -155,23 +206,49 @@ for fd, b in fds:
     keep = flags_of(dst) & (NOSUID | NODEV | NOEXEC | NOATIME | NODIRATIME | RELATIME)
     mount(None, dst, None, REMOUNT | BIND | keep | (RDONLY if b["ro"] else 0))
     os.close(fd)
+fwd = spec.get("forward")
+if fwd:
+    import fcntl, socket, struct
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    req = struct.pack("16sH", b"lo", 0)
+    flags = struct.unpack("16sH", fcntl.ioctl(s.fileno(), 0x8913, req))[1]
+    fcntl.ioctl(s.fileno(), 0x8914, struct.pack("16sH", b"lo", flags | 1))
+    s.close()
+    lsock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    lsock.bind(("127.0.0.1", fwd["port"]))
+    lsock.listen(64)
+    lsock.set_inheritable(True)
+    if os.fork() == 0:
+        os.chdir("/")
+        os.execvpe("unshare", ["unshare", "--user", "--map-user=%d" % spec["uid"], "--map-group=%d" % spec["gid"],
+                               "--", sys.executable, "-I", "-S", "-c", FORWARD, str(lsock.fileno()), fwd["socket"]],
+                   {"PATH": spec["env"].get("PATH", "/usr/bin:/bin")})
+    lsock.close()
 os.chdir(spec["cwd"])
 inner = ["unshare", "--user", "--map-user=%d" % spec["uid"], "--map-group=%d" % spec["gid"], "--mount",
          "--propagation", "private", "--", *spec["cmd"]]
 os.execvpe("unshare", inner, spec["env"])
-'''
+'''.replace("__FORWARD__", repr(FORWARD))
 
 
 def command(cmd: list[str], *, cwd: str | Path, writable: list[str | Path] = (), readonly: list[str | Path] = (),
             env: dict[str, str] | None = None, hide: tuple[str | Path, ...] = (), network: bool = False,
-            protect: tuple[str | Path, ...] = (), inherit_env: bool = False) -> tuple[list[str], dict[str, str]]:
+            protect: tuple[str | Path, ...] = (), inherit_env: bool = False,
+            forward: dict | None = None) -> tuple[list[str], dict[str, str]]:
     """The argv and environment that run cmd isolated. Raises IsolationError when it would leak.
 
     writable and readonly are paths bound back in at their own place. hide adds directories to cover,
     protect adds directories whose names must not appear in the command or its environment.
+
+    network=True keeps the caller's network namespace. forward={"socket": PATH, "port": N} instead
+    gives the command a network namespace of its own with only loopback up, where 127.0.0.1:N is copied
+    to the unix socket PATH (bound in by the caller, read only), so the command reaches exactly what a
+    forwarder listening on PATH outside connects it to and nothing on the host.
     """
     if not shutil.which("unshare"):
         raise IsolationError("unshare not found")
+    if forward is not None and network:
+        raise IsolationError("forward needs a network namespace of its own; do not also ask for network")
     hide_dirs = hidden_dirs(tuple(hide))
     protected = _protected(tuple(protect)) + [os.path.realpath(str(p)) for p in hide]
     for arg in [*cmd, str(cwd)]:
@@ -193,6 +270,11 @@ def command(cmd: list[str], *, cwd: str | Path, writable: list[str | Path] = (),
     run_env = clean_env(env, tuple(protect), inherit_env)
     spec = {"hide": hide_dirs, "binds": binds, "cwd": os.path.realpath(str(cwd)), "cmd": [str(c) for c in cmd],
             "env": run_env, "uid": os.getuid(), "gid": os.getgid()}
+    if forward is not None:
+        sock = os.path.realpath(str(forward["socket"]))
+        if not any(sock == b["src"] or sock.startswith(b["src"].rstrip("/") + "/") for b in binds):
+            raise IsolationError("the forward socket is not inside a bound path")
+        spec["forward"] = {"socket": sock, "port": int(forward["port"])}
     outer = ["unshare", "--user", "--map-root-user", "--mount", "--pid", "--fork", "--mount-proc", "--kill-child"]
     if not network:
         outer.append("--net")
@@ -231,10 +313,14 @@ me = os.getpid()
 for name in os.listdir("/proc"):
     if name.isdigit() and int(name) != me:
         try:
-            found["procs"].append(open("/proc/%s/cmdline" % name, "rb").read().replace(b"\0", b" ").decode()[:80])
+            line = open("/proc/%s/cmdline" % name, "rb").read().replace(b"\0", b" ").decode()
         except OSError:
-            found["procs"].append(name)
+            line = name
+        if "# hde-forward" not in line[:200]:
+            found["procs"].append(line[:80])
 for d in ("/usr", "/etc", "/home", "/"):
+    if d in spec["hidden"]:
+        continue
     try:
         p = os.path.join(d, spec["marker"])
         open(p, "w").close()
@@ -242,25 +328,41 @@ for d in ("/usr", "/etc", "/home", "/"):
         found["system_writable"].append(d)
     except OSError:
         pass
+found["rw_mounts"] = []
+for line in open("/proc/self/mountinfo"):
+    f = line.split()
+    point = f[4].encode().decode("unicode_escape")
+    if "rw" in f[5].split(",") and point not in spec["rw_ok"] and point != "/proc" and not point.startswith("/proc/"):
+        found["rw_mounts"].append(point)
+found["netns"] = os.readlink("/proc/self/ns/net")
+try:
+    found["interfaces"] = sorted(l.split(":")[0].strip() for l in open("/proc/net/dev").read().splitlines()[2:])
+except OSError:
+    found["interfaces"] = None
 print(json.dumps(found))
 '''
 
 _VERIFIED: dict[tuple, dict] = {}
 
 
-def verify(protect: tuple[str | Path, ...] = ()) -> dict:
+def verify(protect: tuple[str | Path, ...] = (), **options) -> dict:
     """Run the self test inside the namespaces. Returns {"ok": bool, "detail": str, "found": {...}}.
 
     Inside, it lists every hidden directory and writes a marker file into each; outside, it then
     checks that no real entry was listed and no marker reached the real directory. It also checks
-    that no environment variable names a protected directory, that /proc shows no other process
-    and that system directories are read only.
+    that no environment variable names a protected directory, that /proc shows no other process,
+    that system directories are read only, that every mount other than the writable binds, the
+    tmpfs layers and /proc is read only and, unless network=True, that the command has a network
+    namespace of its own with no interface but loopback.
+
+    options go to command() as given (writable, readonly, hide, network, forward, inherit_env), so
+    a caller can test the very settings it is about to run a command with.
     """
     import secrets
 
-    hidden = hidden_dirs(tuple(protect))
+    hidden = hidden_dirs(tuple(protect) + tuple(options.get("hide", ())))
     protected = sorted(set(_protected(tuple(protect))))
-    key = (tuple(hidden), tuple(protected))
+    key = (tuple(hidden), tuple(protected), json.dumps(options, sort_keys=True, default=str))
     if key in _VERIFIED:
         return _VERIFIED[key]
     marker = ".hde_isolation_" + secrets.token_hex(8)
@@ -269,13 +371,16 @@ def verify(protect: tuple[str | Path, ...] = ()) -> dict:
         script = Path(tmp) / "isolation_probe.py"
         script.write_text(PROBE)
         try:
-            argv, launch_env = command([sys.executable, str(script), "SPEC"], cwd=tmp, readonly=[tmp],
-                                       protect=tuple(protect))
+            opts = dict(options)
+            opts["readonly"] = [tmp, *opts.get("readonly", ())]
+            argv, launch_env = command([sys.executable, str(script), "SPEC"], cwd=tmp, protect=tuple(protect),
+                                       **opts)
         except IsolationError as exc:
             return {"ok": False, "detail": str(exc), "found": {}}
         spec = json.loads(launch_env["HDE_ISOLATION_SPEC"])
+        rw_ok = sorted(set(spec["hide"]) | {b["dst"] for b in spec["binds"] if not b["ro"]})
         spec["cmd"][-1] = json.dumps({"hidden": sorted(set(hidden) | set(protected)), "protected": protected,
-                                      "marker": marker})
+                                      "marker": marker, "rw_ok": rw_ok})
         launch_env["HDE_ISOLATION_SPEC"] = json.dumps(spec)
         proc = None
         try:
@@ -284,8 +389,11 @@ def verify(protect: tuple[str | Path, ...] = ()) -> dict:
         except (subprocess.TimeoutExpired, ValueError, IndexError) as exc:
             err = proc.stderr.strip().splitlines()[-1] if proc is not None and proc.stderr.strip() else repr(exc)
             return {"ok": False, "detail": "namespaces could not be made: " + err, "found": {}}
-        allowed = {Path(tmp).name}
+        # Inside a hidden directory, the only names that may show are the first steps of bound paths.
+        bound = [b["dst"] for b in spec["binds"]]
         for d, names in found["listed"].items():
+            allowed = {os.path.relpath(b, d).split(os.sep)[0] for b in bound
+                       if b.startswith(d.rstrip("/") + "/")}
             try:
                 real = set(os.listdir(d))
             except OSError:
@@ -299,9 +407,14 @@ def verify(protect: tuple[str | Path, ...] = ()) -> dict:
                     os.unlink(os.path.join(d, marker))
                 except OSError:
                     pass
-    for k in ("env", "procs", "system_writable"):
+    for k in ("env", "procs", "system_writable", "rw_mounts"):
         if found.get(k):
             problems.append(f"{k}: {found[k]}")
+    if not options.get("network"):
+        if found.get("netns") == os.readlink("/proc/self/ns/net"):
+            problems.append("network namespace shared with the caller")
+        if found.get("interfaces") != ["lo"]:
+            problems.append(f"interfaces: {found.get('interfaces')}")
     result = {"ok": not problems, "detail": "; ".join(problems), "found": found}
     _VERIFIED[key] = result
     return result
