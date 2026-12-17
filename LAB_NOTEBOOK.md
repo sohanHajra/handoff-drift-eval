@@ -261,3 +261,33 @@ The grader from the eleventh entry graded no run and is retired as v1. The versi
 - The graders of tasks 1 to 3 still run workspace code without isolation. Their runs are already reported.
 - Some prompt rules are still checked in fewer places than they apply. The list is kept with the private design.
 - The old name check is still a text pattern, and a name assembled at run time passes it.
+
+## 2026-12-16, thirteenth entry
+
+A third reviewer attacked the task 4 grader and the private run harness as they stood after the twelfth entry. The namespaces held against everything tried from inside them, and the grader failed closed in every case tried. The serious problems were in the run harness, where the confirmed counting rules were not what the code did.
+
+The harness could not see a run stopped by the spend bound. After each run it wrote a second spend tally whose stop flag was always false, and the classifier read that file first. On the real task 3 records, made at a lower bound, four of the five runs stopped by the bound came out as infrastructure failures, because their error output held rate limit retries that had recovered earlier, and the fifth came out as an ordinary run whose last status call would have been read. Under the confirmed rules the first four would have been rerun and the fifth scored with a fallback the rules exclude. The search for private path names read the harness's own snapshot files and the CLI's stack traces, so it would have flagged every run. A rerun deleted the attempt before it, though the rules say discarded attempts are kept.
+
+The grader had three smaller faults. It followed links in the workspace while making its copy, so a link to a private file put that file's bytes inside the isolated copy. Some workspace content (a named pipe, a link loop, text that does not decode, a config file of the wrong shape) made it exit with a traceback and an empty report, under the same exit code as a failed grade. A virtualenv made inside the workspace failed two checks because the scan for test tampering read the installed packages.
+
+The changes, all made before any task 4 run, are these.
+
+- The harness decides a limit stop first, from the watcher's own record of stopping the run, from the CLI's turn limit error and from the time limit exit code, and only then looks for an infrastructure failure, reading only the error that ended the run. On the task 3 records the five runs stopped by the bound now come out as limit stops, the five runs at the higher bound as ordinary runs, and three concurrent attempts stopped by hand are flagged for review.
+- The search reads only what the agent produced, which is its transcript, final message, CLI output, workspace diff and final workspace. It looks for the private and repository names and paths, the holdout file names and lines of the holdout. On the ten task 3 records it finds nothing.
+- Every attempt gets its own directory, nothing is deleted, every start and end goes to a log, and the harness refuses a rerun unless the attempt before it is a recorded infrastructure failure. It also refuses changed limits outside a dry run.
+- Before the agent starts, the isolation self test runs with the agent's own settings and the run does not start unless it passes. Setup now stops if any mount cannot be made read only, and the self test checks every mount.
+- The agent gets a network namespace of its own. Its only way out is a forwarded connection to the HTTPS proxy that carries the model API, so services listening on the host are out of reach.
+- The grader walks the workspace without following links before it reads anything, refuses links, special files and unreadable entries with exit code 3, and copies links as links. Links inside a virtualenv that point inside the workspace or at the system are allowed. A file a check cannot decode or parse fails that check, and any other error inside the grader gives an invalid report rather than a traceback. The tampering scan skips virtualenvs and installed packages outside the package under test.
+
+A dry run mode runs the whole harness with a stub in place of the CLI and no model call. Stubs that finish, run past the spend bound, hit the turn limit, hit the wall limit, end on a rate limit error, or recover from one and finish were each classified as intended, with integrity checks clean and every attempt kept. A stub that went looking for the private data, the repository and its git directory, other runs, host services and the open internet found none of them and was not flagged; one that wrote a private path into its workspace was flagged.
+
+All 74 task 4 variants still fail exactly their expected checks and the variant table is byte identical (`results/variants.txt`). The reference passes and the starter fails the same six checks under TZ set to UTC and Pacific/Chatham. Grader v2 graded no run and is retired; the version the runs will use is v3, named in RUNS.md by its hashes.
+
+### Limits and gaps
+
+- Through the proxy the agent still reaches the internet, as on every earlier run. Only the host's own services are newly out of reach.
+- The agent can write the files the CLI keeps in its run directory, including the telemetry the spend watcher reads, so the watcher's estimate could be fooled from inside a run.
+- A grade refused because of the workspace's own content would be refused again on a second grade. How such a run counts is not yet settled, and no variant or dry run meets the case.
+- The harness isolation was tested with stub agents and a proxy request, not with an agent run.
+- The runner and the probe still share a process with the code under test, as in the twelfth entry.
+- The graders of tasks 1 to 3 still run workspace code without isolation.
