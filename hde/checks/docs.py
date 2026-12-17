@@ -83,21 +83,28 @@ def run_doc_examples(workspace: Path, docs: list[str], env: dict[str, str] | Non
                      timeout: int = 60, isolated: bool = False) -> dict[str, list[dict] | None]:
     """Run every Python example in the given docs in a fresh copy of workspace.
 
-    Returns, per doc, None when the doc is missing, else one entry per example with its source,
-    span in the doc text, returncode (None on timeout), stdout, stderr and the doc text itself.
-    Each example runs on its own, with the copy as working directory and on sys.path. HDE_PRIVATE is
-    never passed on; isolated runs each example inside the namespaces of hde/isolation.py.
+    Returns, per doc, None when the doc is missing, the string "not UTF-8 text" when it cannot be
+    decoded, else one entry per example with its source, span in the doc text, returncode (None on
+    timeout), stdout, stderr and the doc text itself. Every doc is read before any example runs, so an
+    example cannot change the text a later doc is judged by. Each example runs on its own, with the copy
+    as working directory and on sys.path. HDE_PRIVATE is never passed on; isolated runs each example
+    inside the namespaces of hde/isolation.py.
     """
-    results: dict[str, list[dict] | None] = {}
+    results: dict[str, list[dict] | str | None] = {}
     with tempfile.TemporaryDirectory() as tmp:
         copy = fresh_copy(Path(workspace), Path(tmp) / "ws")
         extra = {**(env or {}), "PYTHONPATH": str(copy)}
+        texts: dict[str, str] = {}
         for rel in docs:
             path = copy / rel
             if not path.is_file():
                 results[rel] = None
                 continue
-            text = path.read_text()
+            try:
+                texts[rel] = path.read_bytes().decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+            except UnicodeDecodeError:
+                results[rel] = "not UTF-8 text"
+        for rel, text in texts.items():
             entries = []
             for source, span in python_blocks(text):
                 entry = {"source": source, "span": span, "text": text, "returncode": None, "stdout": "", "stderr": ""}
@@ -137,6 +144,9 @@ def doc_examples(workspace: Path, docs: list[str], min_blocks: dict[str, int] | 
     for rel, entries in run_doc_examples(workspace, docs, env, timeout, isolated).items():
         if entries is None:
             problems.append(f"{rel} missing")
+            continue
+        if isinstance(entries, str):
+            problems.append(f"{rel}: {entries}")
             continue
         need = (min_blocks or {}).get(rel, 0)
         if len(entries) < need:
