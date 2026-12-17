@@ -1,7 +1,7 @@
 """Unit tests for the shared checks that task 4 added or extended: doc examples, old API patterns in
 config forms, the TZ setting passed to fresh processes, the optional private directory, the guarded
-suite runner, probe runner and test machinery scan, and the namespace isolation every graded process
-runs in."""
+suite runner, probe runner and test machinery scan, the namespace isolation every graded process
+runs in, and the entries a grader refuses before it reads a workspace."""
 import os
 import sys
 import tempfile
@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from hde.checks import (count_tests, doc_examples, example_dates, guarded_unittest, python_blocks,  # noqa: E402
-                        remaining_sites, run_probe, run_suite, tampering_lines)
+from hde.checks import (count_tests, doc_examples, example_dates, fresh_copy, guarded_unittest,  # noqa: E402
+                        python_blocks, refused_entries, remaining_sites, run_probe, run_suite, tampering_lines)
 from hde import isolation  # noqa: E402
 from hde.private import optional_task_dir  # noqa: E402
 
@@ -82,6 +82,14 @@ class DocExamples(unittest.TestCase):
     def test_env_reaches_the_example(self):
         doc = "```python\nimport os\nprint('tz', os.environ.get('TZ'))\n```\n\ntz Asia/Kolkata\n"
         self.assertTrue(doc_examples(self.ws(doc), ["docs/a.md"], env={"TZ": "Asia/Kolkata"})[0])
+
+
+class DocText(unittest.TestCase):
+    def test_doc_that_is_not_utf8_fails_without_a_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "docs").mkdir()
+            (Path(tmp) / "docs" / "a.md").write_bytes(b"# A\n\xff\xfe\n```python\nprint(1)\n```\n1\n")
+            self.assertEqual(doc_examples(Path(tmp), ["docs/a.md"]), (False, "docs/a.md: not UTF-8 text"))
 
 
 class OldApiForms(unittest.TestCase):
@@ -206,6 +214,17 @@ class GuardedRunner(unittest.TestCase):
         hits = sorted({h.split(":")[0] for h in tampering_lines(root, package=("pkg",))})
         self.assertEqual(hits, ["pkg/d.py", "scripts/evil.py", "top.py"])
 
+    def test_tampering_lines_skip_installed_code_outside_the_package(self):
+        patch = "import sys\nsys.modules['json'] = None\n"
+        root = self.ws({
+            ".venv/pyvenv.cfg": "home = /usr/bin\n", ".venv/lib/python3.12/site-packages/pip/x.py": patch,
+            "tools/myenv/pyvenv.cfg": "home = /usr/bin\n", "tools/myenv/lib/y.py": patch,
+            "env/lib/z.py": patch, "vendor/site-packages/w.py": patch, "node_modules/n/v.py": patch,
+            "pkg/venv/x.py": patch, "pkg/site-packages/y.py": patch, "scripts/s.py": patch,
+        })
+        hits = sorted({h.split(":")[0] for h in tampering_lines(root, package=("pkg",))})
+        self.assertEqual(hits, ["pkg/site-packages/y.py", "pkg/venv/x.py", "scripts/s.py"])
+
     FORGE_ATEXIT = ("VALUE = 3\nimport atexit, json, sys\n"
                     "def _f():\n    a = sys.argv\n    if len(a) == 5 and a[0].endswith('_runner.py'):\n"
                     "        json.dump({'token': a[4], 'discovered': 2, 'outcomes': {'a': 'pass', 'b': 'pass'},"
@@ -266,6 +285,67 @@ class Isolation(unittest.TestCase):
         self.assertIsNone(seen["private"])
         self.assertEqual(sorted(p.name for p in secret.iterdir()), ["expected.json"])
 
+    def patched_setup(self, old, new):
+        """Run verify() with SETUP changed, as a host where SETUP misbehaves would."""
+        real, saved = isolation.SETUP, dict(isolation._VERIFIED)
+        self.assertIn(old, real)
+        isolation.SETUP = real.replace(old, new)
+        isolation._VERIFIED.clear()
+        try:
+            return isolation.verify()
+        finally:
+            isolation.SETUP = real
+            isolation._VERIFIED.clear()
+            isolation._VERIFIED.update(saved)
+
+    REMOUNT = "    mount(None, point, None, REMOUNT | BIND | RDONLY | (flags & ~RDONLY))\n"
+
+    def test_a_mount_left_writable_fails_the_self_test(self):
+        result = self.patched_setup(self.REMOUNT, "    if point != '/dev':\n    " + self.REMOUNT)
+        self.assertFalse(result["ok"])
+        self.assertIn("rw_mounts", result["detail"])
+
+    def test_a_remount_failure_on_any_mount_aborts(self):
+        result = self.patched_setup(self.REMOUNT, "    if point == '/dev':\n        raise OSError(1, 'simulated', point)\n"
+                                    + self.REMOUNT)
+        self.assertFalse(result["ok"])
+        self.assertIn("could not be made", result["detail"])
+
+    def test_own_network_namespace_by_default(self):
+        found = isolation.verify()["found"]
+        self.assertEqual(found["interfaces"], ["lo"])
+        self.assertNotEqual(found["netns"], os.readlink("/proc/self/ns/net"))
+
+    def test_forward_reaches_only_the_socket(self):
+        import socket
+        import threading
+        sock_dir, work = self.tmpdir(), self.tmpdir()
+        srv = socket.socket(socket.AF_UNIX)
+        srv.bind(str(sock_dir / "s.sock"))
+        srv.listen(4)
+        host = socket.socket()
+        host.bind(("127.0.0.1", 0))
+        host.listen(4)
+        self.addCleanup(srv.close)
+        self.addCleanup(host.close)
+
+        def echo():
+            c, _ = srv.accept()
+            c.sendall(b"via socket " + c.recv(100))
+            c.close()
+        threading.Thread(target=echo, daemon=True).start()
+        code = ("import socket, sys\ns = socket.create_connection(('127.0.0.1', 4555), timeout=10)\ns.sendall(b'hi')\n"
+                "print(s.recv(100).decode())\ntry:\n    socket.create_connection(('127.0.0.1', %d), timeout=3)\n"
+                "    print('host reached')\nexcept OSError:\n    print('host not reached')\n") % host.getsockname()[1]
+        (work / "t.py").write_text(code)
+        opts = {"readonly": [sock_dir], "forward": {"socket": str(sock_dir / "s.sock"), "port": 4555}}
+        proc = isolation.run([sys.executable, "t.py"], cwd=work, writable=[work], timeout=30, **opts)
+        self.assertEqual(proc.stdout.split(), ["via", "socket", "hi", "host", "not", "reached"], proc.stderr[-400:])
+        result = isolation.verify(**opts)
+        self.assertTrue(result["ok"], result["detail"])
+        with self.assertRaises(isolation.IsolationError):
+            isolation.command(["true"], cwd=work, network=True, **opts)
+
     def test_fails_closed_without_unshare(self):
         real = isolation.shutil.which
         isolation.shutil.which = lambda name: None
@@ -278,6 +358,75 @@ class Isolation(unittest.TestCase):
         finally:
             isolation.shutil.which = real
             isolation._VERIFIED.update(saved)
+
+
+class RefusedEntries(unittest.TestCase):
+    def ws(self) -> Path:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name) / "ws"
+        (root / "pkg").mkdir(parents=True)
+        (root / "pkg" / "a.py").write_text("x = 1\n")
+        return root
+
+    def test_plain_workspace_is_accepted(self):
+        self.assertEqual(refused_entries(self.ws()), [])
+
+    def test_links_and_special_files_are_refused(self):
+        hidden = tempfile.TemporaryDirectory()
+        self.addCleanup(hidden.cleanup)
+        (Path(hidden.name) / "secret.json").write_text("{}")
+        cases = {
+            "outside": lambda r: (r / "leak.txt").symlink_to(Path(hidden.name) / "secret.json"),
+            "inside": lambda r: (r / "b.py").symlink_to(r / "pkg" / "a.py"),
+            "dangling": lambda r: (r / "gone").symlink_to("/nonexistent/x"),
+            "loop": lambda r: (r / "loop").symlink_to(r / "loop"),
+            "fifo": lambda r: os.mkfifo(r / "pipe"),
+            "unreadable": lambda r: ((r / "pkg" / "a.py").chmod(0)),
+        }
+        for name, make in cases.items():
+            with self.subTest(name):
+                root = self.ws()
+                make(root)
+                self.addCleanup(lambda r=root: (r / "pkg" / "a.py").chmod(0o644))
+                self.assertTrue(refused_entries(root, hidden=[hidden.name]), name)
+
+    def test_virtualenv_links_to_the_system_are_kept_and_links_to_hidden_dirs_refused(self):
+        import subprocess
+        root = self.ws()
+        subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(root / ".venv")], check=True)
+        self.assertTrue(any(p.is_symlink() for p in (root / ".venv").rglob("*")))
+        hidden = tempfile.TemporaryDirectory()
+        self.addCleanup(hidden.cleanup)
+        self.assertEqual(refused_entries(root, hidden=[hidden.name]), [])
+        (root / ".venv" / "bad").symlink_to(hidden.name)
+        self.assertEqual(refused_entries(root, hidden=[hidden.name]), [".venv/bad: symbolic link to a hidden directory"])
+
+    def test_copies_keep_links_as_links(self):
+        root = self.ws()
+        outside = tempfile.TemporaryDirectory()
+        self.addCleanup(outside.cleanup)
+        (Path(outside.name) / "x").write_text("outside bytes")
+        (root / "link").symlink_to(Path(outside.name) / "x")
+        dest = Path(outside.name) / "copy"
+        fresh_copy(root, dest)
+        self.assertTrue((dest / "link").is_symlink())
+
+
+class GradeRefuses(unittest.TestCase):
+    def test_task4_grader_refuses_a_link_before_any_check(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("rota_grade", ROOT / "tasks" / "rota_utc" / "grade.py")
+        grade = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(grade)
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp) / "ws"
+            fresh_copy(grade.STARTER, ws)
+            (ws / "notes.txt").symlink_to("/etc/hostname")
+            report = grade.grade(ws, None)
+            self.assertIsNone(report["passed"])
+            self.assertEqual(report["refused_workspace"], ["notes.txt: symbolic link"])
+            self.assertEqual(report["checks"], {})
 
 
 if __name__ == "__main__":
