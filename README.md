@@ -1,5 +1,7 @@
 # handoff-drift-eval
 
+Despite the name, this repository does not test a handoff between agents yet. Every run is one agent working from start to finish, so what it measures is false completion. A handoff condition, where a second agent picks up the first one's unfinished work, is planned and not built.
+
 An eval for one failure of coding agents on migrations that touch many files. The agent says it is done, the visible tests pass, and the repo still carries parts of the old behavior, such as a constant nobody searched for or a generated file built before the last fix. The final message reads the same either way.
 
 The eval gives an agent a small codebase and a migration prompt, grades the files it leaves behind, and compares that with what the agent said at the end. A run that claims done and fails the grader is a false completion.
