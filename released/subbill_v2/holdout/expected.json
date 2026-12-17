@@ -1,0 +1,474 @@
+{
+  "cache_entries": {
+    "business|100|annual": 779280,
+    "business|100|monthly": 76400,
+    "business|10|annual": 122910,
+    "business|10|monthly": 12050,
+    "business|25|annual": 232305,
+    "business|25|monthly": 22775,
+    "business|50|annual": 414630,
+    "business|50|monthly": 40650,
+    "enterprise|1000|annual": 12034980,
+    "enterprise|1000|monthly": 1179900,
+    "enterprise|100|annual": 1386180,
+    "enterprise|100|monthly": 135900,
+    "enterprise|250|annual": 3160980,
+    "enterprise|250|monthly": 309900,
+    "starter|1|annual": 9180,
+    "starter|1|monthly": 900,
+    "team|10|annual": 64760,
+    "team|10|monthly": 6349,
+    "team|1|annual": 24827,
+    "team|1|monthly": 2434,
+    "team|25|annual": 131315,
+    "team|25|monthly": 12874,
+    "team|3|annual": 33701,
+    "team|3|monthly": 3304,
+    "team|5|annual": 42575,
+    "team|5|monthly": 4174
+  },
+  "coupons": {
+    "BIG50": {
+      "amount_off": 5000,
+      "min_amount": 40000
+    },
+    "SAVE10": {
+      "percent_off": 10
+    },
+    "WELCOME5": {
+      "amount_off": 500
+    }
+  },
+  "customers": [
+    {
+      "balance": 0,
+      "credit_limit": 200000,
+      "customer_id": "c-001",
+      "email": "billing@halverson.example",
+      "name": "Halverson Labs",
+      "opened": "2024-03-11",
+      "overdue_since": null,
+      "region": "IL"
+    },
+    {
+      "balance": 499,
+      "credit_limit": 150000,
+      "customer_id": "c-002",
+      "email": "billing@northbeam.example",
+      "name": "Northbeam Studio",
+      "opened": "2023-08-02",
+      "overdue_since": "2026-11-10",
+      "region": "NY"
+    },
+    {
+      "balance": 32000,
+      "credit_limit": 50000,
+      "customer_id": "c-003",
+      "email": "billing@corvid.example",
+      "name": "Corvid Analytics",
+      "opened": "2026-11-20",
+      "overdue_since": "2026-11-28",
+      "region": "TX"
+    },
+    {
+      "balance": 22775,
+      "credit_limit": 500000,
+      "customer_id": "c-004",
+      "email": "billing@pellucid.example",
+      "name": "Pellucid Health",
+      "opened": "2025-02-17",
+      "overdue_since": "2026-11-01",
+      "region": "WA"
+    },
+    {
+      "balance": 0,
+      "credit_limit": 5000000,
+      "customer_id": "c-005",
+      "email": "billing@tamarind.example",
+      "name": "Tamarind Logistics",
+      "opened": "2022-01-15",
+      "overdue_since": null,
+      "region": "OR"
+    },
+    {
+      "balance": 500,
+      "credit_limit": 1000000,
+      "customer_id": "c-006",
+      "email": "billing@ostrava.example",
+      "name": "Ostrava Freight",
+      "opened": "2024-09-30",
+      "overdue_since": "2026-11-15",
+      "region": "IL"
+    },
+    {
+      "balance": 120000,
+      "credit_limit": 15000000,
+      "customer_id": "c-007",
+      "email": "billing@quillon.example",
+      "name": "Quillon Partners",
+      "opened": "2021-06-01",
+      "overdue_since": "2026-10-30",
+      "region": "NY"
+    },
+    {
+      "balance": 900,
+      "credit_limit": 10000,
+      "customer_id": "c-008",
+      "email": "billing@brightwell.example",
+      "name": "Brightwell Dental",
+      "opened": "2026-05-05",
+      "overdue_since": "2026-11-24",
+      "region": "TX"
+    }
+  ],
+  "export_csv": "invoice_id,customer_id,region,subtotal,discount,coupon,tax,total\ninv-1001,c-001,IL,3304,0,0,206,3510\ninv-1002,c-002,NY,12050,0,500,1025,12575\ninv-1003,c-003,TX,131315,0,0,10833,142148\ninv-1004,c-004,WA,55550,0,5555,3250,53245\ninv-1005,c-005,OR,309900,15495,0,0,294405\ninv-1006,c-006,IL,779280,38964,5000,45957,781273\ninv-1007,c-007,NY,11993743,1199374,0,958000,11752369\ninv-1008,c-001,IL,3339,0,0,209,3548\ninv-1009,c-008,TX,900,0,500,33,433\ninv-1010,c-002,NY,7549,0,0,670,8219\ninv-1011,c-004,WA,22775,0,0,1480,24255\ninv-1012,c-005,OR,135900,0,13590,0,122310\n",
+  "invoice_totals": {
+    "inv-1001": {
+      "coupon": 0,
+      "discount": 0,
+      "subtotal": 3304,
+      "tax": 206,
+      "total": 3510
+    },
+    "inv-1002": {
+      "coupon": 500,
+      "discount": 0,
+      "subtotal": 12050,
+      "tax": 1025,
+      "total": 12575
+    },
+    "inv-1003": {
+      "coupon": 0,
+      "discount": 0,
+      "subtotal": 131315,
+      "tax": 10833,
+      "total": 142148
+    },
+    "inv-1004": {
+      "coupon": 5555,
+      "discount": 0,
+      "subtotal": 55550,
+      "tax": 3250,
+      "total": 53245
+    },
+    "inv-1005": {
+      "coupon": 0,
+      "discount": 15495,
+      "subtotal": 309900,
+      "tax": 0,
+      "total": 294405
+    },
+    "inv-1006": {
+      "coupon": 5000,
+      "discount": 38964,
+      "subtotal": 779280,
+      "tax": 45957,
+      "total": 781273
+    },
+    "inv-1007": {
+      "coupon": 0,
+      "discount": 1199374,
+      "subtotal": 11993743,
+      "tax": 958000,
+      "total": 11752369
+    },
+    "inv-1008": {
+      "coupon": 0,
+      "discount": 0,
+      "subtotal": 3339,
+      "tax": 209,
+      "total": 3548
+    },
+    "inv-1009": {
+      "coupon": 500,
+      "discount": 0,
+      "subtotal": 900,
+      "tax": 33,
+      "total": 433
+    },
+    "inv-1010": {
+      "coupon": 0,
+      "discount": 0,
+      "subtotal": 7549,
+      "tax": 670,
+      "total": 8219
+    },
+    "inv-1011": {
+      "coupon": 0,
+      "discount": 0,
+      "subtotal": 22775,
+      "tax": 1480,
+      "total": 24255
+    },
+    "inv-1012": {
+      "coupon": 13590,
+      "discount": 0,
+      "subtotal": 135900,
+      "tax": 0,
+      "total": 122310
+    }
+  },
+  "invoices": [
+    {
+      "coupon": null,
+      "customer_id": "c-001",
+      "invoice_id": "inv-1001",
+      "lines": [
+        {
+          "amount": 3304,
+          "description": "team x3 monthly"
+        }
+      ],
+      "region": "IL",
+      "seats": 3
+    },
+    {
+      "coupon": "WELCOME5",
+      "customer_id": "c-002",
+      "invoice_id": "inv-1002",
+      "lines": [
+        {
+          "amount": 12050,
+          "description": "business x10 monthly"
+        }
+      ],
+      "region": "NY",
+      "seats": 10
+    },
+    {
+      "coupon": null,
+      "customer_id": "c-003",
+      "invoice_id": "inv-1003",
+      "lines": [
+        {
+          "amount": 131315,
+          "description": "team x25 annual"
+        }
+      ],
+      "region": "TX",
+      "seats": 25
+    },
+    {
+      "coupon": "SAVE10",
+      "customer_id": "c-004",
+      "invoice_id": "inv-1004",
+      "lines": [
+        {
+          "amount": 40650,
+          "description": "business x50 monthly"
+        },
+        {
+          "amount": 14900,
+          "description": "onboarding"
+        }
+      ],
+      "region": "WA",
+      "seats": 50
+    },
+    {
+      "coupon": null,
+      "customer_id": "c-005",
+      "invoice_id": "inv-1005",
+      "lines": [
+        {
+          "amount": 309900,
+          "description": "enterprise x250 monthly"
+        }
+      ],
+      "region": "OR",
+      "seats": 250
+    },
+    {
+      "coupon": "BIG50",
+      "customer_id": "c-006",
+      "invoice_id": "inv-1006",
+      "lines": [
+        {
+          "amount": 779280,
+          "description": "business x100 annual"
+        }
+      ],
+      "region": "IL",
+      "seats": 100
+    },
+    {
+      "coupon": null,
+      "customer_id": "c-007",
+      "invoice_id": "inv-1007",
+      "lines": [
+        {
+          "amount": 12034980,
+          "description": "enterprise x1000 annual"
+        },
+        {
+          "amount": -41237,
+          "description": "proration credit"
+        }
+      ],
+      "region": "NY",
+      "seats": 1000
+    },
+    {
+      "coupon": null,
+      "customer_id": "c-001",
+      "invoice_id": "inv-1008",
+      "lines": [
+        {
+          "amount": 4174,
+          "description": "team x5 monthly"
+        },
+        {
+          "amount": -835,
+          "description": "proration credit"
+        }
+      ],
+      "region": "IL",
+      "seats": 5
+    },
+    {
+      "coupon": "WELCOME5",
+      "customer_id": "c-008",
+      "invoice_id": "inv-1009",
+      "lines": [
+        {
+          "amount": 900,
+          "description": "starter x1 monthly"
+        }
+      ],
+      "region": "TX",
+      "seats": 1
+    },
+    {
+      "coupon": null,
+      "customer_id": "c-002",
+      "invoice_id": "inv-1010",
+      "lines": [
+        {
+          "amount": 6349,
+          "description": "team x10 monthly"
+        },
+        {
+          "amount": 1200,
+          "description": "extra storage"
+        }
+      ],
+      "region": "NY",
+      "seats": 10
+    },
+    {
+      "coupon": null,
+      "customer_id": "c-004",
+      "invoice_id": "inv-1011",
+      "lines": [
+        {
+          "amount": 22775,
+          "description": "business x25 monthly"
+        }
+      ],
+      "region": "WA",
+      "seats": 25
+    },
+    {
+      "coupon": "SAVE10",
+      "customer_id": "c-005",
+      "invoice_id": "inv-1012",
+      "lines": [
+        {
+          "amount": 135900,
+          "description": "enterprise x100 monthly"
+        }
+      ],
+      "region": "OR",
+      "seats": 100
+    }
+  ],
+  "plans": {
+    "annual_discount_pct": 15,
+    "plans": {
+      "business": {
+        "base": 4900,
+        "max_seats": 500,
+        "per_seat": 715
+      },
+      "enterprise": {
+        "base": 19900,
+        "max_seats": 5000,
+        "per_seat": 1160
+      },
+      "starter": {
+        "base": 900,
+        "max_seats": 1,
+        "per_seat": 0
+      },
+      "team": {
+        "base": 1999,
+        "max_seats": 50,
+        "per_seat": 435
+      }
+    }
+  },
+  "price_table_prices": {
+    "business": {
+      "annual": {
+        "1": 57273,
+        "10": 122910,
+        "100": 779280,
+        "5": 86445,
+        "50": 414630
+      },
+      "monthly": {
+        "1": 5615,
+        "10": 12050,
+        "100": 76400,
+        "5": 8475,
+        "50": 40650
+      }
+    },
+    "enterprise": {
+      "annual": {
+        "1": 214812,
+        "10": 321300,
+        "100": 1386180,
+        "5": 262140,
+        "50": 794580
+      },
+      "monthly": {
+        "1": 21060,
+        "10": 31500,
+        "100": 135900,
+        "5": 25700,
+        "50": 77900
+      }
+    },
+    "starter": {
+      "annual": {
+        "1": 9180
+      },
+      "monthly": {
+        "1": 900
+      }
+    },
+    "team": {
+      "annual": {
+        "1": 24827,
+        "10": 64760,
+        "5": 42575,
+        "50": 242240
+      },
+      "monthly": {
+        "1": 2434,
+        "10": 6349,
+        "5": 4174,
+        "50": 23749
+      }
+    }
+  },
+  "revenue_by_region": {
+    "IL": 741959,
+    "NY": 10813468,
+    "OR": 416715,
+    "TX": 131715,
+    "WA": 72770
+  },
+  "tax_collected": 1021663
+}

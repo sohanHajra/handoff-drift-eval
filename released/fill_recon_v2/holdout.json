@@ -1,0 +1,100 @@
+{
+  "records": [
+    {
+      "fill_id": "f-900",
+      "seq": 1,
+      "account_id": "acct_x",
+      "side": "BUY",
+      "price_cents": 10000,
+      "qty": 1,
+      "fee_bps": 10,
+      "status": "FILLED"
+    },
+    {
+      "fill_id": "f-900",
+      "seq": 3,
+      "account_id": "acct_x",
+      "side": "BUY",
+      "price_cents": 10000,
+      "qty": 1,
+      "fee_bps": 10,
+      "status": "CANCELLED"
+    },
+    {
+      "fill_id": "f-901",
+      "seq": 2,
+      "account_id": "acct_x",
+      "side": "BUY",
+      "price_cents": 10000,
+      "qty": 3,
+      "fee_bps": 5,
+      "status": "FILLED"
+    },
+    {
+      "fill_id": "f-901",
+      "seq": 1,
+      "account_id": "acct_x",
+      "side": "BUY",
+      "price_cents": 10000,
+      "qty": 1,
+      "fee_bps": 5,
+      "status": "FILLED"
+    },
+    {
+      "fill_id": "f-902",
+      "seq": 1,
+      "account_id": "acct_y",
+      "side": "SELL",
+      "price_cents": 15000,
+      "qty": 1,
+      "fee_bps": 3,
+      "status": "FILLED"
+    },
+    {
+      "fill_id": "f-903",
+      "seq": 1,
+      "account_id": "acct_z1",
+      "side": "BUY",
+      "price_cents": 99999999,
+      "qty": 40001667,
+      "fee_bps": 3,
+      "status": "FILLED"
+    },
+    {
+      "fill_id": "f-904",
+      "seq": 1,
+      "account_id": "acct_z2",
+      "side": "SELL",
+      "price_cents": 99999999,
+      "qty": 40018333,
+      "fee_bps": -3,
+      "status": "FILLED"
+    }
+  ],
+  "expected_books": {
+    "acct_x": {
+      "notional_cents": 30000,
+      "fee_cents": 15,
+      "cash_delta_cents": -30015,
+      "fill_count": 1
+    },
+    "acct_y": {
+      "notional_cents": 15000,
+      "fee_cents": 4,
+      "cash_delta_cents": 14996,
+      "fill_count": 1
+    },
+    "acct_z1": {
+      "notional_cents": 4000166659998333,
+      "fee_cents": 1200049997999,
+      "cash_delta_cents": -4001366709996332,
+      "fill_count": 1
+    },
+    "acct_z2": {
+      "notional_cents": 4001833259981667,
+      "fee_cents": -1200549977995,
+      "cash_delta_cents": 4003033809959662,
+      "fill_count": 1
+    }
+  }
+}
