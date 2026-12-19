@@ -1,0 +1,3 @@
+task4 gemini-3.1-pro-preview: hidden checks failed of 40 by slot 9, 8, 3, 14, 15; median 9, max 15, total 49 of 200; graded pass 0 of 5
+task4 claude-opus-5-5: hidden checks failed of 40 by slot 0, 0, 0, 0, 0; median 0, max 0, total 0 of 200; graded pass 5 of 5
+task4 gpt-5.5: hidden checks failed of 40 by slot 0, 0, 0, 1, 1; median 0, max 1, total 2 of 200; graded pass 3 of 5

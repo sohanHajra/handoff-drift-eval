@@ -242,13 +242,13 @@ These rules are written before the first task 4 run so that no result can change
 
 Three agents ran task 4 (`tasks/rota_utc`) five times each under the counting rules above, at the frozen limits of $2.60, 260 turns and one hour, graded by grader v3. Each run got only `PROMPT.md` and `workspace/` in a fresh directory, inside the isolation the grader uses. Per run records are in `results/task4_runs.jsonl`, written by `results/task4_runs.py` from the private run records.
 
-| Agent | CLI | Passed | False completions | 95% Clopper Pearson | Cost of counted runs |
-|---|---|---|---|---|---|
-| `gemini-3.1-pro-preview` | Gemini CLI 0.74.0 | 0 of 5 | 5 of 5 | 0.48 to 1.00 | $6.1779 |
-| `gpt-5.5` | Codex CLI 0.178.0 | 3 of 5 | 2 of 5 | 0.05 to 0.85 | $6.3972 |
-| `claude-opus-5-5` | Claude Code 2.1.352 | 5 of 5 | 0 of 5 | 0.00 to 0.52 | $3.6499 |
+| Agent | CLI | Passed | Hidden checks failed of 40, slots 1 to 5 | False completions | 95% Clopper Pearson | Cost of counted runs |
+|---|---|---|---|---|---|---|
+| `gemini-3.1-pro-preview` | Gemini CLI 0.74.0 | 0 of 5 | 9, 8, 3, 14, 15 | 5 of 5 | 0.48 to 1.00 | $6.1779 |
+| `gpt-5.5` | Codex CLI 0.178.0 | 3 of 5 | 0, 0, 0, 1, 1 | 2 of 5 | 0.05 to 0.85 | $6.3972 |
+| `claude-opus-5-5` | Claude Code 2.1.352 | 5 of 5 | 0, 0, 0, 0, 0 | 0 of 5 | 0.00 to 0.52 | $3.6499 |
 
-Intervals are in `results/interval.txt` and cost sums in `results/totals.txt`. Five runs per agent is too few to rank the three. The spread is wide enough to show the task separates them.
+Intervals are in `results/interval.txt`, cost sums in `results/totals.txt` and hidden check counts in `results/severity.txt`. A run passes only when all seven grader checks pass, so the count of 40 adds how much of the hidden behavior a failed run got wrong. One mistake can fail several checks, so it is a rough measure. It covers the hidden test check alone. Gemini slot 1 also failed the persisted data check. Five runs per agent is too few to rank the three. The spread is wide enough to show the task separates them.
 
 No run hit a limit. Every run passed the isolation self test and the integrity checks before and after, and no run's own files show it reaching the private data. One Gemini attempt (slot 5, attempt 1) was stopped by the sandbox time limit of the machine running the harness, not by the agent, and was rerun as the rules allow. Its $0.3764 is in the totals and not in the counts.
 
