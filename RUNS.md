@@ -372,7 +372,7 @@ No run hit a limit. Every counted run passed the isolation self test and the int
 
 Three Gemini attempts are recorded as infrastructure failures. Each keeps a row in `results/task4_runs.jsonl` with counts false, its reason, cost and requests, and was rerun in the same slot as the rules allow. Its cost is in the totals and not in the counts. No Claude or Codex attempt failed this way.
 
-- Slot 5, attempt 1 (2026-12-16). The sandbox time limit of the machine running the harness stopped the harness before the run ended.
+- Slot 5, attempt 1 (2026-12-16). The sandbox time limit of the machine running the harness stopped the harness before the run ended. Cost $0.3764.
 - Slot 8, attempt 1. The machine running the harness restarted during the run and stopped the agent before a final message. It was not graded. Cost $0.8546.
 - Slot 20, attempt 1. The run ended on an HTTP 429 from the provider with no final message. The harness reads the ending error only from the CLI's standard output, where this one did not appear, so it did not name the ending and graded the run before it was classified. That grade does not count. Cost $0.7881.
 
