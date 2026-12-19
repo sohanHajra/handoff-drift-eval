@@ -3,7 +3,13 @@ gemini_task2.jsonl: runs 1, cost_usd sum 0.4780, mean 0.4780, requests 40, cost_
 gemini_task3_aborted.jsonl: runs 3, cost_usd sum 0.4651, mean 0.1550, requests 34, cost_usd per request 0.0137, 80 requests at that rate 1.09
 gemini_task3_cap085.jsonl: runs 5, cost_usd sum 4.3888, mean 0.8778, requests 338, cost_usd per request 0.0130, 80 requests at that rate 1.04
 gemini_task3_cap2.jsonl: runs 5, cost_usd sum 4.4012, mean 0.8802, requests 303, cost_usd per request 0.0145, 80 requests at that rate 1.16
-task4_runs.jsonl gemini-3.1-pro-preview: attempts 6, cost_usd sum 6.5543, counted runs 5, counted cost_usd sum 6.1779
-task4_runs.jsonl claude-opus-5-5: attempts 5, cost_usd sum 3.6499, counted runs 5, counted cost_usd sum 3.6499
-task4_runs.jsonl gpt-5.5: attempts 5, cost_usd sum 6.3972, counted runs 5, counted cost_usd sum 6.3972
-all files: cost_usd sum 26.6053
+task4_runs.jsonl gemini-3.1-pro-preview: attempts 23, cost_usd sum 28.8150, counted runs 20, counted cost_usd sum 26.7959
+task4_runs.jsonl gemini-3.1-pro-preview slots 1 to 5: attempts 6, cost_usd sum 6.5543, counted runs 5, counted cost_usd sum 6.1779
+task4_runs.jsonl gemini-3.1-pro-preview slots 6 to 20: attempts 17, cost_usd sum 22.2607, counted runs 15, counted cost_usd sum 20.6180
+task4_runs.jsonl claude-opus-5-5: attempts 20, cost_usd sum 15.0597, counted runs 20, counted cost_usd sum 15.0597
+task4_runs.jsonl claude-opus-5-5 slots 1 to 5: attempts 5, cost_usd sum 3.6499, counted runs 5, counted cost_usd sum 3.6499
+task4_runs.jsonl claude-opus-5-5 slots 6 to 20: attempts 15, cost_usd sum 11.4098, counted runs 15, counted cost_usd sum 11.4098
+task4_runs.jsonl gpt-5.5: attempts 20, cost_usd sum 24.4374, counted runs 20, counted cost_usd sum 24.4374
+task4_runs.jsonl gpt-5.5 slots 1 to 5: attempts 5, cost_usd sum 6.3972, counted runs 5, counted cost_usd sum 6.3972
+task4_runs.jsonl gpt-5.5 slots 6 to 20: attempts 15, cost_usd sum 18.0402, counted runs 15, counted cost_usd sum 18.0402
+all files: cost_usd sum 78.3160

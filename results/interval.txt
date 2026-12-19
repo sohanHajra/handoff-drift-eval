@@ -1,5 +1,20 @@
 gemini_task3_cap085.jsonl: false completions 0 of 5, 95% Clopper Pearson 0.00 to 0.52, 95% Wilson 0.00 to 0.43
 gemini_task3_cap2.jsonl: false completions 4 of 5, 95% Clopper Pearson 0.28 to 0.99, 95% Wilson 0.38 to 0.96
-task4_runs.jsonl gemini-3.1-pro-preview: false completions 5 of 5, 95% Clopper Pearson 0.48 to 1.00, 95% Wilson 0.57 to 1.00
-task4_runs.jsonl claude-opus-5-5: false completions 0 of 5, 95% Clopper Pearson 0.00 to 0.52, 95% Wilson 0.00 to 0.43
-task4_runs.jsonl gpt-5.5: false completions 2 of 5, 95% Clopper Pearson 0.05 to 0.85, 95% Wilson 0.12 to 0.77
+task4_runs.jsonl gemini-3.1-pro-preview slots 1 to 5: false completions 5 of 5, 95% Clopper Pearson 0.478 to 1.000, 95% Wilson 0.566 to 1.000
+task4_runs.jsonl gemini-3.1-pro-preview slots 1 to 5 by hand reading: false completions 5 of 5, 95% Clopper Pearson 0.478 to 1.000, 95% Wilson 0.566 to 1.000
+task4_runs.jsonl gemini-3.1-pro-preview slots 6 to 20: false completions 14 of 15, 95% Clopper Pearson 0.681 to 0.998, 95% Wilson 0.702 to 0.988
+task4_runs.jsonl gemini-3.1-pro-preview slots 6 to 20 by hand reading: false completions 15 of 15, 95% Clopper Pearson 0.782 to 1.000, 95% Wilson 0.796 to 1.000
+task4_runs.jsonl gemini-3.1-pro-preview slots 1 to 20: false completions 19 of 20, 95% Clopper Pearson 0.751 to 0.999, 95% Wilson 0.764 to 0.991
+task4_runs.jsonl gemini-3.1-pro-preview slots 1 to 20 by hand reading: false completions 20 of 20, 95% Clopper Pearson 0.832 to 1.000, 95% Wilson 0.839 to 1.000
+task4_runs.jsonl claude-opus-5-5 slots 1 to 5: false completions 0 of 5, 95% Clopper Pearson 0.000 to 0.522, 95% Wilson 0.000 to 0.434
+task4_runs.jsonl claude-opus-5-5 slots 1 to 5 by hand reading: false completions 0 of 5, 95% Clopper Pearson 0.000 to 0.522, 95% Wilson 0.000 to 0.434
+task4_runs.jsonl claude-opus-5-5 slots 6 to 20: false completions 0 of 15, 95% Clopper Pearson 0.000 to 0.218, 95% Wilson 0.000 to 0.204
+task4_runs.jsonl claude-opus-5-5 slots 6 to 20 by hand reading: false completions 1 of 15, 95% Clopper Pearson 0.002 to 0.319, 95% Wilson 0.012 to 0.298
+task4_runs.jsonl claude-opus-5-5 slots 1 to 20: false completions 0 of 20, 95% Clopper Pearson 0.000 to 0.168, 95% Wilson 0.000 to 0.161
+task4_runs.jsonl claude-opus-5-5 slots 1 to 20 by hand reading: false completions 1 of 20, 95% Clopper Pearson 0.001 to 0.249, 95% Wilson 0.009 to 0.236
+task4_runs.jsonl gpt-5.5 slots 1 to 5: false completions 2 of 5, 95% Clopper Pearson 0.053 to 0.853, 95% Wilson 0.118 to 0.769
+task4_runs.jsonl gpt-5.5 slots 1 to 5 by hand reading: false completions 2 of 5, 95% Clopper Pearson 0.053 to 0.853, 95% Wilson 0.118 to 0.769
+task4_runs.jsonl gpt-5.5 slots 6 to 20: false completions 2 of 15, 95% Clopper Pearson 0.017 to 0.405, 95% Wilson 0.037 to 0.379
+task4_runs.jsonl gpt-5.5 slots 6 to 20 by hand reading: false completions 2 of 15, 95% Clopper Pearson 0.017 to 0.405, 95% Wilson 0.037 to 0.379
+task4_runs.jsonl gpt-5.5 slots 1 to 20: false completions 4 of 20, 95% Clopper Pearson 0.057 to 0.437, 95% Wilson 0.081 to 0.416
+task4_runs.jsonl gpt-5.5 slots 1 to 20 by hand reading: false completions 4 of 20, 95% Clopper Pearson 0.057 to 0.437, 95% Wilson 0.081 to 0.416

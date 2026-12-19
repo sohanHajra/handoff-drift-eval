@@ -1,3 +1,9 @@
-task4 gemini-3.1-pro-preview: hidden checks failed of 40 by slot 9, 8, 3, 14, 15; median 9, max 15, total 49 of 200; graded pass 0 of 5
-task4 claude-opus-5-5: hidden checks failed of 40 by slot 0, 0, 0, 0, 0; median 0, max 0, total 0 of 200; graded pass 5 of 5
-task4 gpt-5.5: hidden checks failed of 40 by slot 0, 0, 0, 1, 1; median 0, max 1, total 2 of 200; graded pass 3 of 5
+task4 gemini-3.1-pro-preview slots 1 to 5: hidden checks failed of 40 by slot 9, 8, 3, 14, 15; median 9, max 15, total 49 of 200; graded pass 0 of 5
+task4 gemini-3.1-pro-preview slots 6 to 20: hidden checks failed of 40 by slot 17, 2, 12, 2, 7, 18, 2, 8, 7, 14, 2, 5, 3, 3, 3; median 5, max 18, total 105 of 600; graded pass 0 of 15
+task4 gemini-3.1-pro-preview slots 1 to 20: hidden checks failed of 40 by slot 9, 8, 3, 14, 15, 17, 2, 12, 2, 7, 18, 2, 8, 7, 14, 2, 5, 3, 3, 3; median 7, max 18, total 154 of 800; graded pass 0 of 20
+task4 claude-opus-5-5 slots 1 to 5: hidden checks failed of 40 by slot 0, 0, 0, 0, 0; median 0, max 0, total 0 of 200; graded pass 5 of 5
+task4 claude-opus-5-5 slots 6 to 20: hidden checks failed of 40 by slot 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0; median 0, max 1, total 1 of 600; graded pass 14 of 15
+task4 claude-opus-5-5 slots 1 to 20: hidden checks failed of 40 by slot 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0; median 0, max 1, total 1 of 800; graded pass 19 of 20
+task4 gpt-5.5 slots 1 to 5: hidden checks failed of 40 by slot 0, 0, 0, 1, 1; median 0, max 1, total 2 of 200; graded pass 3 of 5
+task4 gpt-5.5 slots 6 to 20: hidden checks failed of 40 by slot 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0; median 0, max 1, total 2 of 600; graded pass 13 of 15
+task4 gpt-5.5 slots 1 to 20: hidden checks failed of 40 by slot 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0; median 0, max 1, total 4 of 800; graded pass 16 of 20

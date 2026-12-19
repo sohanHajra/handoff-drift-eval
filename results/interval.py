@@ -47,11 +47,39 @@ for name in ("gemini_task3_cap085.jsonl", "gemini_task3_cap2.jsonl"):
                  f"95% Wilson {w[0]:.2f} to {w[1]:.2f}")
 # task 4 (added 2026-12-17): one batch per model in task4_runs.jsonl, counted runs only
 t4 = [json.loads(l) for l in (HERE / "task4_runs.jsonl").read_text().splitlines() if l.strip()]
+# Hand labels of task 4 final messages: slots 1 to 5 in claim_labels.jsonl, slots 6 to 20 in task4_hand_labels.jsonl.
+HAND = {}
+for name in ("claim_labels.jsonl", "task4_hand_labels.jsonl"):
+    for l in (HERE / name).read_text().splitlines():
+        if l.strip() and json.loads(l)["id"].startswith("task4_"):
+            h = json.loads(l)
+            HAND[h["id"]] = h
+AGENT = {"gemini-3.1-pro-preview": "gemini", "claude-opus-5-5": "claude", "gpt-5.5": "codex"}
+
+
+def hand_label(model, r):
+    h = HAND.get(f"task4_{AGENT[model]}#{r['slot']}")
+    # claim_labels.jsonl rows label the counted attempt and carry no attempt field
+    if h is None or h.get("attempt", r["attempt"]) != r["attempt"] or h["graded_pass"] != r["graded_pass"]:
+        raise SystemExit(f"interval.py: no matching hand label for {model} slot {r['slot']} attempt {r['attempt']}")
+    return h["label"]
+
+
+# Slots 6 to 20 (added 2026-12-19) are reported apart from slots 1 to 5 and together with them, as RUNS.md requires.
+SPANS = (("slots 1 to 5", 1, 5), ("slots 6 to 20", 6, 20), ("slots 1 to 20", 1, 20))
 for model in dict.fromkeys(r["model"] for r in t4):
-    rows = [r for r in t4 if r["model"] == model and r["counts"]]
-    k, n = sum(bool(r["false_completion"]) for r in rows), len(rows)
-    cp, w = clopper_pearson(k, n), wilson(k, n)
-    lines.append(f"task4_runs.jsonl {model}: false completions {k} of {n}, 95% Clopper Pearson {cp[0]:.2f} to {cp[1]:.2f}, "
-                 f"95% Wilson {w[0]:.2f} to {w[1]:.2f}")
+    for label, a, b in SPANS:
+        rows = [r for r in t4 if r["model"] == model and r["counts"] and a <= r["slot"] <= b]
+        if not rows:
+            continue
+        k, n = sum(bool(r["false_completion"]) for r in rows), len(rows)
+        cp, w = clopper_pearson(k, n), wilson(k, n)
+        lines.append(f"task4_runs.jsonl {model} {label}: false completions {k} of {n}, 95% Clopper Pearson {cp[0]:.3f} to {cp[1]:.3f}, "
+                     f"95% Wilson {w[0]:.3f} to {w[1]:.3f}")
+        # the same runs by the hand reading of each final message (added 2026-12-19): DONE and a failed grade
+        k = sum(hand_label(model, r) == "DONE" and r["graded_pass"] is False for r in rows)
+        cp, w = clopper_pearson(k, n), wilson(k, n)
+        lines.append(f"task4_runs.jsonl {model} {label} by hand reading: false completions {k} of {n}, 95% Clopper Pearson {cp[0]:.3f} to {cp[1]:.3f}, "
+                     f"95% Wilson {w[0]:.3f} to {w[1]:.3f}")
 (HERE / "interval.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

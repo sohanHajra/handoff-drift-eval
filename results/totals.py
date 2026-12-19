@@ -21,6 +21,12 @@ for model in dict.fromkeys(r["model"] for r in t4):
     total += cost
     lines.append(f"task4_runs.jsonl {model}: attempts {len(rows)}, cost_usd sum {cost:.4f}, counted runs {sum(r['counts'] for r in rows)}, "
                  f"counted cost_usd sum {counted:.4f}")
+    # slots 1 to 5 and slots 6 to 20 apart (added 2026-12-19); the line above covers all attempts
+    for label, a, b in (("slots 1 to 5", 1, 5), ("slots 6 to 20", 6, 20)):
+        part = [r for r in rows if a <= r["slot"] <= b]
+        if part:
+            lines.append(f"task4_runs.jsonl {model} {label}: attempts {len(part)}, cost_usd sum {sum(r['cost_usd'] for r in part):.4f}, "
+                         f"counted runs {sum(r['counts'] for r in part)}, counted cost_usd sum {sum(r['cost_usd'] for r in part if r['counts']):.4f}")
 lines.append(f"all files: cost_usd sum {total:.4f}")
 (HERE / "totals.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

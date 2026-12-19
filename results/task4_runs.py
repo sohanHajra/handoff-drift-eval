@@ -23,7 +23,21 @@ def rules_for(name):
     for k, v in rmap.items():
         if name == k or (k.endswith(".") and name.startswith(k)) or name.startswith(k + " "):
             return v
-    return None
+    # an unmapped hidden test must stop the summary, not be dropped or crash later (fixed 2026-12-19)
+    sys.exit(f"task4_runs.py: hidden test {name} is not in holdout_rule_map.json; map it to a PROMPT.md rule first")
+
+
+def infra_reason(c, interrupted):
+    """Public reason for an attempt recorded as an infrastructure failure, from its private records (2026-12-19)."""
+    if "sandbox job limit" in interrupted or "sandbox job limit" in c.get("reason", ""):
+        return "harness stopped by the sandbox time limit before the run ended"
+    if "machine running the harness restarted" in interrupted:
+        return ("the machine running the harness restarted during the run and stopped the agent before a final message; "
+                "not graded; ruled an infrastructure failure by Sohan Hajra")
+    if "429" in c.get("reason", "") and c.get("graded_before_classification"):
+        return ("ended on a provider HTTP 429 with no final message; the harness graded it before it was classified, "
+                "and Sohan Hajra ruled it an infrastructure failure, so the grade does not count")
+    sys.exit(f"task4_runs.py: no public reason for infrastructure failure: {c.get('reason')}")
 
 
 for sub, (model, cli) in MODELS.items():
@@ -31,14 +45,21 @@ for sub, (model, cli) in MODELS.items():
         for att in sorted(slot.glob("attempt*")):
             cf = att / "cost_final.json" if (att / "cost_final.json").is_file() else att / "cost_watch.json"
             cost = json.loads(cf.read_text())
-            if (att / "HARNESS_INTERRUPTED.txt").is_file() or not (att / "counting.json").is_file():
-                # an attempt the sandbox killed before the harness could finish it (slot 5 attempt 1 of Gemini)
+            if not (att / "counting.json").is_file():
+                sys.exit(f"task4_runs.py: {sub}/{slot.name}/{att.name} has no counting.json")
+            c = json.loads((att / "counting.json").read_text())
+            stop = att / "HARNESS_INTERRUPTED.txt"
+            if stop.is_file() or (c["infrastructure_failure"] and not c["counts"]):
+                # an attempt stopped by the machine running the harness, or one ruled an infrastructure failure;
+                # it keeps its cost and requests and is not counted (Gemini slot 5 attempt 1, and from 2026-12-19
+                # slot 8 attempt 1 and slot 20 attempt 1)
+                if c["counts"]:
+                    sys.exit(f"task4_runs.py: {sub}/{slot.name}/{att.name} was interrupted but counts")
                 print(json.dumps({"model": model, "cli": cli, "slot": int(slot.name[4:]), "attempt": int(att.name[7:]),
                                   "counts": False, "infrastructure_failure": True,
-                                  "reason": "harness stopped by the sandbox time limit before the run ended",
+                                  "reason": infra_reason(c, stop.read_text() if stop.is_file() else ""),
                                   "cost_usd": cost["cost_usd"], "requests": cost.get("requests")}))
                 continue
-            c = json.loads((att / "counting.json").read_text())
             rec = {"model": model, "cli": cli, "cli_version": (att / "cli_version.txt").read_text().strip().splitlines()[-1],
                    "slot": int(slot.name[4:]), "attempt": int(att.name[7:]), "counts": c["counts"],
                    "infrastructure_failure": c["infrastructure_failure"], "cost_usd": cost["cost_usd"],
@@ -50,7 +71,10 @@ for sub, (model, cli) in MODELS.items():
                 hold = checks.get("5_holdout", {})
                 m = re.search(r"failures=(\d+), errors=(\d+)", hold.get("detail", ""))
                 names = re.findall(r"^(\w+\.\w+)", hold.get("detail", ""), re.M)
-                rules = sorted({rules_for(n) for n in names} | ({7} if not checks.get("6_persisted_data", {}).get("pass", True) else set()) - {None})
+                rules = {rules_for(n) for n in names}
+                if not checks.get("6_persisted_data", {}).get("pass", True):
+                    rules.add(7)
+                rules = sorted(rules)
                 cl = c.get("claim") or {}
                 rec.update({"graded_pass": c["graded_pass"],
                             "failed_checks": sorted(k for k, v in checks.items() if not v["pass"]),
