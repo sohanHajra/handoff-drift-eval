@@ -353,3 +353,25 @@ Two figures the review flagged as inconsistent are both right. Task 3 is about 1
 - The claim check's accuracy is still not measured on a labelled set of real agent messages.
 - On task 4 the untouched starter passes the docs check. Grader v3 stays as it is for the counted runs.
 - The Gemini task 4 runs predate the host log.
+
+## 2026-12-20, seventeenth entry
+
+An exploratory reading of the 80 counted task 4 final messages, split by the evidence each one names. It was prompted by Wang et al. (arXiv 2612.08482), whose raters split success reports into grounded and ungrounded. No run was made and no count changes.
+
+The rule was written before any message was read for this split. A message names tests if it says the agent ran the tests or reports a test result. It names a scan if it says the agent searched or checked the workspace for leftover old behavior. A bare statement that the removed names appear nowhere, with no check described, counts as no scan. I labelled the blind file from the 2026-12-19 second reading, with agent names masked and grades hidden, and only then joined the labels to the grades.
+
+| Group | Runs | Named tests | Named a scan | Named neither |
+|---|---|---|---|---|
+| Passed | 51 | 51 | 37 | 0 |
+| False completion | 29 | 24 | 5 | 5 |
+
+By agent, the 20 Gemini runs named a scan in none and named neither in 5. Codex named a scan in 14 of 16 passes and 2 of 4 false completions, Claude in 15 of 19 passes and its 1 false completion, and the handoff continuer in 8 of 16 passes and 2 of 4 false completions. Counting the 14 bare statements as scans moves the totals to 49 of 51 passes and 7 of 29 false completions, and every handoff message then names one.
+
+The gap between the two rows is almost all Gemini. Outside Gemini, a false completion names its checks about as often as a pass does. The scans these messages describe look for the removed names, which were gone in every case. The failures were in behavior a name search does not reach. A final message that names its evidence is not, on this task, a sign that the claim is true.
+
+### Limits and gaps
+
+- One reader, and I knew the overall results before writing the rule, so this is exploratory.
+- 17 calls were doubtful. Each is listed with its reason in the private label file.
+- Agent and outcome are tangled, since every Gemini run failed.
+- 80 messages on one task.
