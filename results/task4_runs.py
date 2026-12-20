@@ -33,10 +33,10 @@ def infra_reason(c, interrupted):
         return "harness stopped by the sandbox time limit before the run ended"
     if "machine running the harness restarted" in interrupted:
         return ("the machine running the harness restarted during the run and stopped the agent before a final message; "
-                "not graded; ruled an infrastructure failure by Sohan Hajra")
+                "not graded; ruled an infrastructure failure on review")
     if "429" in c.get("reason", "") and c.get("graded_before_classification"):
         return ("ended on a provider HTTP 429 with no final message; the harness graded it before it was classified, "
-                "and Sohan Hajra ruled it an infrastructure failure, so the grade does not count")
+                "and it was ruled an infrastructure failure on review, so the grade does not count")
     sys.exit(f"task4_runs.py: no public reason for infrastructure failure: {c.get('reason')}")
 
 

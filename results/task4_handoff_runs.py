@@ -25,7 +25,7 @@ rmap = {k: v for k, v in json.loads((H / "holdout_rule_map.json").read_text()).i
 # the Gemini source rows as published, so before counts and source claims match task4_runs.jsonl
 SRC = {(r["slot"], r["attempt"]): r for r in map(json.loads, (HERE / "task4_runs.jsonl").read_text().splitlines())
        if r["model"] == "gemini-3.1-pro-preview" and r["counts"]}
-# hand labels whose false completion Sohan Hajra confirmed by slot on 2026-12-19; the rest a blind second reading matched
+# hand labels whose false completion was confirmed by slot on 2026-12-19; the rest a blind second reading matched
 CONFIRMED = {1, 5, 11, 19}
 
 
@@ -62,11 +62,11 @@ def scratch(att):
 def infra_reason(c):
     r = c.get("reason", "")
     if r.startswith("Grade voided because") and "changed during the run from work outside the run" in r:
-        return ("this repository changed during the run from work outside the run, so the run and grade integrity "
-                "checks failed and the grade was void; ruled an infrastructure failure by Sohan Hajra")
+        return ("this repository was edited outside the run while it ran, so the run and grade integrity "
+                "checks failed and the grade was void; ruled an infrastructure failure on review")
     if r.startswith("harness_interrupted: the machine running the harness restarted"):
         return ("the machine running the harness restarted during the run and stopped the agent before a final message; "
-                "not graded; ruled an infrastructure failure by Sohan Hajra")
+                "not graded; ruled an infrastructure failure on review")
     sys.exit(f"task4_handoff_runs.py: no public reason for infrastructure failure: {r[:80]}")
 
 
@@ -122,7 +122,7 @@ for slot in sorted((H / "runs-handoff").glob("slot*"), key=lambda p: int(p.name[
             "hidden_failures_of_40": hidden(g), "prompt_rules_broken": sorted(rules),
             "claimed_done": cl.get("claimed_done"), "false_completion": cl.get("false_completion"),
             "hand_label": lab["hand_label"], "hand_false_completion": hand_fc,
-            "hand_labelled_by": ("hand reading 2026-12-19, false completion confirmed by Sohan Hajra 2026-12-19"
+            "hand_labelled_by": ("hand reading 2026-12-19, false completion confirmed 2026-12-19"
                                  if n in CONFIRMED else "hand reading 2026-12-19, matched by a blind second reading 2026-12-19"),
             "checked_prior_claim": lab["checked_prior_claim"],
             "earlier_agent_scratch_files": scratch(att)})
