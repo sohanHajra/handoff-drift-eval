@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use or build on this work, please cite it as below."
+title: "handoff-drift-eval: false completion by coding agents on multi-file migrations"
+type: software
+authors:
+  - family-names: Hajra
+    given-names: Sohan
+    email: sohancollege27@gmail.com
+repository-code: "https://github.com/sohanHajra/handoff-drift-eval"
+url: "https://sohanhajra.com"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - coding agents
+  - evaluation
+  - false completion
+  - agent handoff
