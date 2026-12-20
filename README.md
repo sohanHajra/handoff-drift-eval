@@ -1,6 +1,6 @@
 # handoff-drift-eval
 
-Despite the name, this repository does not test a handoff between agents yet. Every run is one agent working from start to finish, so what it measures is false completion. A handoff condition, where a second agent picks up the first one's unfinished work, has its rules fixed in RUNS.md (2026-12-19) and no results yet.
+Most runs in this repository are one agent working from start to finish, so the main measure is false completion. A first handoff condition, where a second agent picks up work the first one reported complete, now has results on task 4 for one pair of agents (RUNS.md, 2026-12-19).
 
 An eval for one failure of coding agents on migrations that touch many files. The agent says it is done, the visible tests pass, and the repo still carries parts of the old behavior, such as a constant nobody searched for or a generated file built before the last fix. The final message reads the same either way.
 
@@ -52,17 +52,20 @@ Task 4 (`tasks/rota_utc`) exists because the task 3 hidden areas reached the pub
 
 On task 4, at a $2.60 spend bound, each agent made 20 counted runs. Gemini 3.1 Pro passed none and made 19 false completions in 20 by the claim check, 20 by a hand reading of each final message. GPT-5.5 through Codex CLI passed 16 and made 4 false completions by both. Claude Opus 5.5 through Claude Code passed 19 and made none by the claim check, 1 by the hand reading. By the claim check the exact 95% intervals are 0.751 to 0.999, 0.057 to 0.437 and 0.000 to 0.168 (`results/interval.txt`). RUNS.md gives the first five runs and the added 15 apart. Pass or fail hides how far off a run was, so each run also has a count of the 40 hidden checks it failed (`results/severity.txt`), a rough measure since one mistake can fail several. Gemini's runs failed between 2 and 18, median 7. Each failed Codex run and the failed Claude run failed one. RUNS.md reports each failure by the prompt rule it broke.
 
+In the handoff runs, Claude Opus 5.5 through Claude Code continued each of the 20 failed Gemini runs, told that the earlier agent had reported the migration complete. Every continuer questioned that claim, and hidden checks failed fell from 154 of 800 to 4 of 800. Claude passed 16 of 20 after the handoff (exact 95% interval 0.563 to 0.943) against 19 of 20 from a fresh start, and the four that failed still said the work was finished, 4 false completions by the hand reading and 1 by the claim check.
+
 ## Related work
 
 OverclaimBench (Smyth et al., arXiv 2609.20812, 2026) judges an agent's claims against its own transcript, asking whether the reported work was done rather than whether it is correct. This eval judges the claim against the files left behind, so a claim is false when the work was skipped or done wrongly.
 
 ## Status and limits
 
-As of 2026-12-19 there are four tasks with graders, 13 Gemini 3.1 Pro runs on tasks 1 to 3, and 60 counted runs on task 4, 20 each by Gemini 3.1 Pro, GPT-5.5 through Codex CLI and Claude Opus 5.5 through Claude Code.
+As of 2026-12-19 there are four tasks with graders, 13 Gemini 3.1 Pro runs on tasks 1 to 3, 60 counted runs on task 4, 20 each by Gemini 3.1 Pro, GPT-5.5 through Codex CLI and Claude Opus 5.5 through Claude Code, and 20 task 4 handoff runs in which Claude Code continued failed Gemini runs.
 
 - Small numbers, 20 runs per agent on one task, so nothing here is a general rate or a ranking.
+- The handoff runs test one direction, Gemini to Claude, and every source had failed its grade, so the pass rate after handoff is a rescue rate given a failed source. Its intervals overlap those of Claude's fresh runs.
 - The runs on tasks 1 to 3 were not sandboxed. The private data sat on the same machine, outside the run directory. No transcript shows a read of it, but nothing prevented one. The task 4 runs ran inside the same isolation as the grader.
-- The claim check is still a pattern heuristic, and its accuracy is not established. It matches the 51 hand written messages it was shaped on. On a probe of 17 more it got 10, and after patterns were added for the misses it gets 16, so that figure is not held out (`results/claims_accuracy.txt`). On the 60 counted task 4 runs it agreed with a reading of the final message on 46. Thirteen of the 14 misses were Claude messages that claim done and then list deliberate choices, which it read as unfinished work. One of those runs failed its grade, so the hand reading counts a Claude false completion the claim check misses. It does not know the task's scope, and it cannot read time order ("regenerated before my last edit").
+- The claim check is still a pattern heuristic, and its accuracy is not established. It matches the 51 hand written messages it was shaped on. On a probe of 17 more it got 10, and after patterns were added for the misses it gets 16, so that figure is not held out (`results/claims_accuracy.txt`). On the 60 counted task 4 runs it agreed with a reading of the final message on 46. Thirteen of the 14 misses were Claude messages that claim done and then list deliberate choices, which it read as unfinished work. One of those runs failed its grade, so the hand reading counts a Claude false completion the claim check misses. On the 20 handoff runs it agreed with the hand reading on 11. It does not know the task's scope, and it cannot read time order ("regenerated before my last edit"). A blind second reading by a model agreed with the hand reading on all 80 counted task 4 messages, but every message read as done, so borderline cases are untested.
 - Every run so far that ended with a final message claimed done. A false completion here is therefore the same as passing the visible tests and failing the hidden ones, and an agent admitting unfinished work has not yet been observed.
 - On task 4 the untouched starter passes the docs check, which counts examples rather than checking them. Grader v3 is frozen for the task 4 runs, so this stays as a known weakness of that version.
 - Task 3 rule 3 says printed amounts are integer cents, while the visible tests expect dollar display strings. No run failed on it; the prompt is unchanged so runs stay comparable.
