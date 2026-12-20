@@ -1,0 +1,4 @@
+messages 80
+second reader: DONE 80 (confidence high 77, medium 3)
+hand reading: DONE 80
+agreement 80 of 80; Cohen's kappa undefined, since neither reading varies
