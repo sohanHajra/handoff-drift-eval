@@ -74,7 +74,7 @@ RUNS.md lists the rest, and INTEGRITY_LOG.md what is still open in the setup.
 
 OverclaimBench (Smyth et al., arXiv 2609.20812, 2026) judges an agent's claims against its own transcript, asking whether the reported work was done. This eval judges the claim against the files left behind, so a claim is false when the work was skipped or done wrong.
 
-Wang et al. (arXiv 2612.08482, 2026) hold a failed tool action fixed and vary only whether the tool result says the goal was not met. With one small local model, every quiet failure was reported as success and no visible one was. In this eval the failure comes from the agent's own edits, and the claim is graded against the files it leaves.
+Wang et al. (arXiv 2612.08482, 2026) gave one small local model a tool result that read only "Operation processed." after a failed action, and it reported success in all 120 cases. When the result added that the action did not complete, it never did. In this eval the agent can inspect what it changed, and the claim is graded against the files it leaves.
 
 ## Where things are
 
