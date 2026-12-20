@@ -27,6 +27,15 @@ for model in dict.fromkeys(r["model"] for r in t4):
         if part:
             lines.append(f"task4_runs.jsonl {model} {label}: attempts {len(part)}, cost_usd sum {sum(r['cost_usd'] for r in part):.4f}, "
                          f"counted runs {sum(r['counts'] for r in part)}, counted cost_usd sum {sum(r['cost_usd'] for r in part if r['counts']):.4f}")
+# task 4 handoff runs (added 2026-12-19), Claude continuers, counted runs and ruled infrastructure attempts
+ho = [json.loads(l) for l in (HERE / "task4_handoff_runs.jsonl").read_text().splitlines() if l.strip()]
+cost = round(sum(r["cost_usd"] for r in ho), 4)
+total += cost
+cw = [r["wall_seconds"] for r in ho if r["counts"]]
+rq = [r["requests"] for r in ho if r["counts"]]
+lines.append(f"task4_handoff_runs.jsonl claude-opus-5-5: attempts {len(ho)}, cost_usd sum {cost:.4f}, counted runs {sum(r['counts'] for r in ho)}, "
+             f"counted cost_usd sum {sum(r['cost_usd'] for r in ho if r['counts']):.4f}, uncounted cost_usd sum {sum(r['cost_usd'] for r in ho if not r['counts']):.4f}, "
+             f"counted requests {min(rq)} to {max(rq)}, counted wall seconds {min(cw)} to {max(cw)}")
 lines.append(f"all files: cost_usd sum {total:.4f}")
 (HERE / "totals.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

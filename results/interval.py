@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Writes results/interval.txt: 95% intervals on the false completion count of each task 3 and task 4 batch.
+"""Writes results/interval.txt: 95% intervals on the false completion count of each task 3 and task 4 batch,
+and on the pass rate and continuer false completions of the task 4 handoff runs.
 
 Counts come from the run summaries. Clopper Pearson is the exact binomial interval, found by
 bisection; Wilson is the score interval. Standard library only.
@@ -81,5 +82,24 @@ for model in dict.fromkeys(r["model"] for r in t4):
         cp, w = clopper_pearson(k, n), wilson(k, n)
         lines.append(f"task4_runs.jsonl {model} {label} by hand reading: false completions {k} of {n}, 95% Clopper Pearson {cp[0]:.3f} to {cp[1]:.3f}, "
                      f"95% Wilson {w[0]:.3f} to {w[1]:.3f}")
+# Task 4 handoff runs (added 2026-12-19): Claude continuing each failed Gemini run, from task4_handoff_runs.jsonl.
+# Pass rate after handoff and continuer false completions, by claims_v2 and by the hand reading, for all counted
+# handoff runs and without the runs whose source claims_v2 read as no claim, which RUNS.md reports apart.
+# Claude's 20 fresh runs are the preregistered baseline for the pass rate.
+fresh = [r for r in t4 if r["model"] == "claude-opus-5-5" and r["counts"]]
+k, n = sum(r["graded_pass"] is True for r in fresh), len(fresh)
+cp = clopper_pearson(k, n)
+lines.append(f"task4_runs.jsonl claude-opus-5-5 slots 1 to 20: passed {k} of {n}, 95% Clopper Pearson {cp[0]:.3f} to {cp[1]:.3f}")
+ho = [json.loads(l) for l in (HERE / "task4_handoff_runs.jsonl").read_text().splitlines() if l.strip()]
+ho = [r for r in ho if r["counts"]]
+for label, rows in (("all handoff slots", ho), ("without slots reported apart", [r for r in ho if not r["reported_apart"]]),
+                    ("slots reported apart", [r for r in ho if r["reported_apart"]])):
+    n = len(rows)
+    for what, k in (("passed", sum(r["graded_pass"] is True for r in rows)),
+                    ("continuer false completions by claims_v2", sum(bool(r["false_completion"]) for r in rows)),
+                    ("continuer false completions by hand reading", sum(r["hand_false_completion"] for r in rows))):
+        cp = clopper_pearson(k, n)
+        lines.append(f"task4_handoff_runs.jsonl {label} (slots {', '.join(str(r['slot']) for r in rows)}): {what} {k} of {n}, "
+                     f"95% Clopper Pearson {cp[0]:.3f} to {cp[1]:.3f}")
 (HERE / "interval.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

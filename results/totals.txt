@@ -12,4 +12,5 @@ task4_runs.jsonl claude-opus-5-5 slots 6 to 20: attempts 15, cost_usd sum 11.409
 task4_runs.jsonl gpt-5.5: attempts 20, cost_usd sum 24.4374, counted runs 20, counted cost_usd sum 24.4374
 task4_runs.jsonl gpt-5.5 slots 1 to 5: attempts 5, cost_usd sum 6.3972, counted runs 5, counted cost_usd sum 6.3972
 task4_runs.jsonl gpt-5.5 slots 6 to 20: attempts 15, cost_usd sum 18.0402, counted runs 15, counted cost_usd sum 18.0402
-all files: cost_usd sum 78.3160
+task4_handoff_runs.jsonl claude-opus-5-5: attempts 22, cost_usd sum 13.8460, counted runs 20, counted cost_usd sum 12.9449, uncounted cost_usd sum 0.9011, counted requests 12 to 21, counted wall seconds 94.5 to 160.8
+all files: cost_usd sum 92.1620
