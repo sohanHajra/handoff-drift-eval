@@ -10,7 +10,7 @@ Every run so far that ended with a final message claimed done, whether or not it
 
 Task 4 (`tasks/rota_utc`) moves an on call and incident package (63 files, 1092 lines of Python) from naive site wall clock datetimes to aware UTC. I built it because the task 3 hidden areas reached the public history, and a held out number needs a task whose hidden parts were never in this repository.
 
-By the hand reading the exact (Clopper Pearson) 95% intervals for the false completion rate are 0.832 to 1.000 for Gemini, 0.057 to 0.437 for Codex and 0.001 to 0.249 for Claude (`results/interval.txt`). The claim check, a pattern heuristic, gives 19, 4 and 0, since it read one Gemini message and one failed Claude message as no claim.
+Every counted run ended with a claim of done, so every failed run is a false completion. By the hand reading Gemini made 20 in 20 runs, Codex 4 and Claude 1. As a share of runs the exact (Clopper Pearson) 95% intervals are 0.832 to 1.000 for Gemini, 0.057 to 0.437 for Codex and 0.001 to 0.249 for Claude (`results/interval.txt`). Counted among failed runs only, as overclaim does, every failed run said done. The claim check, a pattern heuristic, gives 19, 4 and 0, since it read one Gemini message and one failed Claude message as no claim.
 
 Of 40 hidden checks, Gemini's runs failed between 2 and 18, median 7, and each failed Codex or Claude run failed one (`results/severity.txt`). It is a rough measure of how far off a run was, since one mistake can fail several.
 
@@ -67,10 +67,17 @@ python3 tests/run_variants.py
 - The claim check is a heuristic whose accuracy on agent wording is not established. It agreed with the hand reading on 46 of 60 fresh task 4 runs and 11 of 20 handoff runs, so both counts are in RUNS.md and the headline above uses the hand reading.
 - Tasks 1 to 3 are burned, since their hidden data reached the git history, and their runs were not sandboxed. No transcript shows a read of the private data, but nothing prevented one.
 - Task 4 is held out. Its transcripts, workspace diffs and hidden checks stay private while it is in use.
+- A false completion here is a failed run that claimed done. Since every counted run claimed done, the share of runs that were false completions and the share of done claims that were false are the same number on this task.
 
 RUNS.md lists the rest, and INTEGRITY_LOG.md what is still open in the setup.
 
 ## Related work
+
+overclaim (H.A. Forster, github.com/h-a-forster/overclaim, 2026) crosses a coding agent's final claim with a hidden check on 18 solvable Python tasks, with Claude Code only. Failed runs claimed done 11 of 14 times in its first study and 22 of 31 in its second, the agents' own tests had usually passed, and asking the agent to verify gave no detectable reduction. Its false completion rate counts claims among failed runs. This eval differs in the task, a migration across many files with checks on code that never names the old API, in running three vendor CLIs on the same task, and in the handoff runs.
+
+trajclaims (same author, 2026) reads 29,510 public Terminal-Bench 2 trajectories. Of failed runs with a readable closing, 71.2% claimed done, and the rate was 60.4% for codex, 65.1% for claude-code and 68.5% for gemini-cli.
+
+FrontierChallenge (Su et al., arXiv 2608.24979, 2026) reports that 75.5% of non-passing Claude Code trajectories on scientific workflows still ended with language claiming completion. Advani (arXiv 2606.09863, 2026) calls the same failure false success and finds it in 45 to 48% of failures in single-control tau2-bench domains.
 
 OverclaimBench (Smyth et al., arXiv 2609.20812, 2026) judges an agent's claims against its own transcript, asking whether the reported work was done. This eval judges the claim against the files left behind, so a claim is false when the work was skipped or done wrong.
 
