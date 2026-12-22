@@ -3,7 +3,7 @@
 Tasks 1 to 3 are burned. Their hidden data reached this repository's git history at one point, so they no longer give a held out number. Their hidden tests and expected values are released here, byte for byte as the graders used them, so anyone can grade an agent on these tasks in full.
 
 ```
-python3 grade.py RUN_DIR/workspace --private released
+python3 tasks/fill_recon_v2/grade.py RUN_DIR/workspace --private released
 python3 tasks/shipcalc_v2/grade.py RUN_DIR/workspace --private released
 python3 tasks/subbill_v2/grade.py RUN_DIR/workspace --private released
 ```

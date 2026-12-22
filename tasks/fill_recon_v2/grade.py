@@ -17,7 +17,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from hde.claims import add_claim_args, claim_from_args  # noqa: E402
 from hde.private import task_dir  # noqa: E402
 

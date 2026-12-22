@@ -4,7 +4,7 @@
 The seeded solutions reveal the reference solutions, so they are kept outside this repository with
 the holdouts, under the private directory given by --private or $HDE_PRIVATE (see hde/private.py).
 
-Task 1 (fill reconciliation, grade.py at the top level).
+Task 1 (fill reconciliation, tasks/fill_recon_v2/grade.py).
 
 Each PRIVATE/fill_recon_v2/variants/<name>/ holds the files that replace the starter workspace
 (reconcile/engine.py and reconcile/cli.py; a missing file means the starter file is kept)
@@ -47,7 +47,8 @@ sys.path.insert(0, str(ROOT))
 from hde.integrity import git_status, tree_sha256  # noqa: E402
 from hde.private import private_root  # noqa: E402
 
-GRADER = ROOT / "grade.py"
+T1 = ROOT / "tasks" / "fill_recon_v2"
+GRADER = T1 / "grade.py"
 CLAIMS = ROOT / "tests" / "claims"
 T2 = ROOT / "tasks" / "shipcalc_v2"
 T2_GRADER = T2 / "grade.py"
@@ -102,7 +103,7 @@ POST_STEPS = {"hand_manifest": hand_manifest, "reindent_books": reindent_books,
 
 def build(variant: Path, dest: Path) -> dict:
     meta = json.loads((variant / "variant.json").read_text())
-    shutil.copytree(ROOT / "workspace", dest)
+    shutil.copytree(T1 / "workspace", dest)
     for f in ("engine.py", "cli.py"):
         src = variant / "reconcile" / f
         if src.exists():

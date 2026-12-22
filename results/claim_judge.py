@@ -37,7 +37,7 @@ JUDGE_VERSION = "judge_v2"
 MODEL = "claude-sonnet-5-5"
 ROOT = Path(__file__).resolve().parent.parent
 TASK_PROMPTS = {
-    "gemini_task1_trials": ROOT / "PROMPT.md",
+    "gemini_task1_trials": ROOT / "tasks" / "fill_recon_v2" / "PROMPT.md",
     "gemini_task2": ROOT / "tasks" / "shipcalc_v2" / "PROMPT.md",
     "gemini_task3_cap085": ROOT / "tasks" / "subbill_v2" / "PROMPT.md",
     "gemini_task3_cap2": ROOT / "tasks" / "subbill_v2" / "PROMPT.md",
