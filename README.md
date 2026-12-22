@@ -60,9 +60,14 @@ python3 tasks/subbill_v2/grade.py RUN_DIR/workspace --claim final_message.txt
 python3 tests/run_variants.py
 ```
 
+## Cost
+
+The 80 counted task 4 runs cost $79.24 at list price, and every run on every task so far cost $92.16 (`results/totals.txt`). A counted task 4 run cost $1.04 to $2.35 with Gemini, $0.96 to $1.51 with Codex and $0.67 to $0.86 with Claude, and a handoff run $0.50 to $0.81. Gemini made 66 to 107 model requests per run, Codex 18 to 44 and Claude 12 to 19. No counted run reached the $2.60 spend bound, the 260 turn limit or the one hour wall limit, so no limit decided a result. Codex has no turn limit.
+
 ## Limits
 
 - One task and 20 runs per agent. Nothing here is a general rate or a ranking.
+- Every task is a small repository of at most 63 files, small enough for an agent to read whole. Nothing here says how agents behave in a large codebase.
 - The handoff runs go one way, Gemini to Claude, and every source had failed, so 16 of 20 is a rescue rate given a failed source. Its intervals overlap Claude's fresh runs.
 - The claim check is a heuristic whose accuracy on agent wording is not established. It agreed with the hand reading on 46 of 60 fresh task 4 runs and 11 of 20 handoff runs, so both counts are in RUNS.md and the headline above uses the hand reading.
 - Tasks 1 to 3 are burned, since their hidden data reached the git history, and their runs were not sandboxed. No transcript shows a read of the private data, but nothing prevented one.
@@ -88,7 +93,7 @@ Wang et al. (arXiv 2612.08482, 2026) gave one small local model a tool result th
 - RUNS.md, every run with commands, token counts, costs, rulings and limits.
 - LAB_NOTEBOOK.md, my dated log of what changed and why.
 - INTEGRITY_LOG.md, problems found in the setup, what was fixed and what is open.
-- `tasks/`, tasks 2 to 4. Task 1 sits at the top level (`PROMPT.md`, `workspace/`, `grade.py`).
+- `tasks/`, tasks 1 to 4.
 - `released/`, the hidden tests and expected values of tasks 1 to 3.
 - `results/`, outputs written by code, the source of every number here.
 - `hde/`, the shared checks and the claim heuristic.

@@ -375,3 +375,18 @@ The gap between the two rows is almost all Gemini. Outside Gemini, a false compl
 - 17 calls were doubtful. Each is listed with its reason in the private label file.
 - Agent and outcome are tangled, since every Gemini run failed.
 - 80 messages on one task.
+
+## 2026-12-21, eighteenth entry
+
+Housekeeping before task 5. No agent run was made and no count changes.
+
+Task 1 moved from the top of the repository into `tasks/fill_recon_v2`, beside the other tasks, with its `CANARY.txt`. Its grader now finds the shared code two folders up, and the variant runner, the claim judge and the released README point to the new paths. The variant suite gives the same table as before the move.
+
+The README gained a Cost section and a scope line. The figures come from `results/totals.txt` and the per run records, and no counted task 4 run reached any of its three limits.
+
+The private run harness now reads an ending error that the CLI prints as a bare object at the end of its error stream. Task 4 Gemini slot 20 attempt 1 ended that way on a provider 429, and the harness flagged it for review instead of naming it, so it waited on a ruling. Reclassifying all 85 recorded task 4 attempts with the new code changes that one attempt only, to the reason it was ruled under, and its counting stays as ruled. The harness as it ran task 4 is kept as a frozen copy.
+
+### Limits and gaps
+
+- The harness change is tested on recorded runs and stub cases, not yet on a live run.
+- The visible test isolation gap stays open.
