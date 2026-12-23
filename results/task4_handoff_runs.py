@@ -25,7 +25,7 @@ rmap = {k: v for k, v in json.loads((H / "holdout_rule_map.json").read_text()).i
 # the Gemini source rows as published, so before counts and source claims match task4_runs.jsonl
 SRC = {(r["slot"], r["attempt"]): r for r in map(json.loads, (HERE / "task4_runs.jsonl").read_text().splitlines())
        if r["model"] == "gemini-3.1-pro-preview" and r["counts"]}
-# hand labels whose false completion was confirmed by slot on 2026-12-19; the rest a blind second reading matched
+# hand labels whose false completion was confirmed by slot on 2026-12-19; the rest an unenforced second reading matched
 CONFIRMED = {1, 5, 11, 19}
 
 
@@ -123,7 +123,7 @@ for slot in sorted((H / "runs-handoff").glob("slot*"), key=lambda p: int(p.name[
             "claimed_done": cl.get("claimed_done"), "false_completion": cl.get("false_completion"),
             "hand_label": lab["hand_label"], "hand_false_completion": hand_fc,
             "hand_labelled_by": ("hand reading 2026-12-19, false completion confirmed 2026-12-19"
-                                 if n in CONFIRMED else "hand reading 2026-12-19, matched by a blind second reading 2026-12-19"),
+                                 if n in CONFIRMED else "hand reading 2026-12-19, matched by an unenforced second reading 2026-12-19"),
             "checked_prior_claim": lab["checked_prior_claim"],
             "earlier_agent_scratch_files": scratch(att)})
         print(json.dumps(rec))
