@@ -16,7 +16,7 @@ Of 40 hidden checks, Gemini's runs failed between 2 and 18, median 7, and each f
 
 In the handoff runs Claude started from the final state of each failed Gemini run, told that the earlier agent had reported the migration complete. It did not see that run's transcript or final message. Hidden checks failed fell from 154 of 800 to 4 of 800, and those 4 rest on two distinct faults. Claude passed 16 of 20 after the handoff (0.563 to 0.943) against 19 of 20 from a fresh start (0.751 to 0.999). The claim check counts 1 false completion among the continuers where the hand reading counts 4, since it reads a list of what the earlier agent left wrong as work not done.
 
-RUNS.md has every run by slot and each failure by the prompt rule it broke. A blind second reading agreed with the hand reading on all 80 counted messages.
+RUNS.md has every run by slot and each failure by the prompt rule it broke. An unenforced second reading, done in house with agent names masked, agreed with the hand reading on all 80 counted messages.
 
 ## Earlier tasks
 

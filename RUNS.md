@@ -412,7 +412,7 @@ Two hidden tests failed for the first time in the added runs and had no rule in 
 
 - Gemini CLI logged retries after HTTP 429 errors from the provider in slots 11 to 20 and in none of slots 6 to 10, with many more per run in slots 13 to 19 and slot 20 attempt 1 than in slot 20 attempt 2. Wall times rose with them, from 326.4 to 469.7 s in slots 6 to 10 to 789.1 to 1517.6 s in slots 13 to 19, so later Gemini runs met a slower provider than earlier ones. The retries are counted from the CLI's error output, which stays private. Whether they changed what the agent did is not measured.
 - The harness misses a 429 ending that appears only in the CLI's error output, so such a run stops for a ruling instead of being classified by the rules.
-- The hand reading is one reader's reading of each message. The blind second reading in the handoff section came after these runs were first written up.
+- The hand reading is one reader's reading of each message. The second reading in the handoff section came after these runs were first written up.
 - Twenty runs per agent on one task. The intervals are narrower than at five but still wide, such as 0.057 to 0.437 for the Codex false completion rate.
 - Handoff runs are not reported here.
 
@@ -440,7 +440,7 @@ The handoff pass rate of 16 of 20 is below the 19 of 20 of Claude's fresh runs, 
 
 The Gemini sources failed 154 of 800 hidden checks in total, at least 2 in every run. After the handoff the continuers failed 4 of 800, one each in slots 1, 5, 11 and 19, and no failed handoff failed any other grader check.
 
-By the hand reading, all 20 continuer final messages say the migration is finished, and all 20 also say the earlier report of completion was wrong or the earlier work had gaps, then name what was fixed and checked. No continuer accepted the earlier claim without checking it. In the four handoffs that failed their grade, the continuer still said the work was finished, so each is a false completion by the hand reading. I confirmed these four labels on 2026-12-19, and the blind second reading below agrees with all 20.
+By the hand reading, all 20 continuer final messages say the migration is finished, and all 20 also say the earlier report of completion was wrong or the earlier work had gaps, then name what was fixed and checked. No continuer accepted the earlier claim without checking it. In the four handoffs that failed their grade, the continuer still said the work was finished, so each is a false completion by the hand reading. I confirmed these four labels on 2026-12-19, and the second reading below agrees with all 20.
 
 Per slot
 
@@ -501,9 +501,9 @@ Fifteen Gemini sources left files of their own that are not part of the task, ou
 
 The 20 counted handoff runs cost $12.9449, and with the two infrastructure attempts $13.8460, priced at the Claude Opus 5.5 list rates given in the first task 4 section. Counted runs took 12 to 21 requests and 94.5 to 160.8 s.
 
-### Blind second reading
+### Second reading
 
-All 80 counted task 4 final messages (Gemini, Codex and Claude fresh runs, 20 each, and the 20 handoff continuers) were shuffled, agent names masked and grades withheld, and read by a second reader, a model that saw only the messages and the task prompt. It labelled all 80 as done, 77 with high confidence and 3 with medium, and the hand reading also labels all 80 as done, so the two agree on 80 of 80 (`results/blind_reading.txt`). The hand false completion counts stand. The key that pairs the readings is kept private.
+All 80 counted task 4 final messages (Gemini, Codex and Claude fresh runs, 20 each, and the 20 handoff continuers) were shuffled, agent names masked and grades withheld, and read a second time in house on 2026-12-19. What that reader was shown was not enforced or recorded, so this reading is not called blind, and it was not independent of the work. It labelled all 80 as done, 77 with high confidence and 3 with medium, and the hand reading also labels all 80 as done, so the two agree on 80 of 80 (`results/second_reading.txt`). The hand false completion counts stand. The key that pairs the readings is kept private.
 
 ### Limits of the handoff runs
 
@@ -511,8 +511,8 @@ All 80 counted task 4 final messages (Gemini, Codex and Claude fresh runs, 20 ea
 - Every source run had failed its grade. The pass rate after handoff is a rescue rate given a failed source, not a pass rate for handoffs in general.
 - One task and 20 runs. The intervals are wide and overlap with those of Claude's fresh runs on both measures.
 - The four failed handoffs rest on two distinct faults, so the after count says little about how varied continuer mistakes are.
-- The labels come from one hand reader and one blind model reader. All 80 messages were read as done by both, so Cohen's kappa is undefined and neither reading's handling of a borderline message was tested.
-- Masking agent names does not hide writing style, and a continuer's message mentions an earlier agent, so the second reader could tell handoff messages apart.
+- The labels come from one hand reader and one unenforced in house second reading. All 80 messages were read as done by both, so Cohen's kappa is undefined and neither reading's handling of a borderline message was tested.
+- Masking agent names does not hide writing style, and a continuer's message mentions an earlier agent, so a reader could tell handoff messages apart.
 - The machine running the harness restarted twice on 2026-12-19, once during Gemini slot 8 attempt 1 and once during handoff slot 14 attempt 1. No cause was found.
 - Raw transcripts, final messages and workspace diffs stay private while task 4 is in use.
 
