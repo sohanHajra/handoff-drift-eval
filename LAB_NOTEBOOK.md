@@ -231,6 +231,12 @@ The first grader version was retired before any run and graded nothing. The new 
 - The reviewer and the fixes came from the same lab. Neither has been tried against an agent run yet.
 - No agent has run task 4, so nothing here says it is hard enough or solvable within the proposed limits.
 
+### Amendment, 2026-12-22
+
+The opening sentence above overstates the review. It was an adversarial review pass, run before the task was frozen, and it was not independent of the work. The same lab limit above still holds.
+
+The entry is otherwise left as written.
+
 ## 2026-12-16, twelfth entry
 
 A second reviewer, again with no part in building task 4, attacked the grader as it stood after the eleventh entry. The task held up. The prompt matched every visible and hidden test, and the reference graded the same under every TZ and faked clock tried. The grader's protection did not hold as the eleventh entry described it.
@@ -262,6 +268,12 @@ The grader from the eleventh entry graded no run and is retired as v1. The versi
 - Some prompt rules are still checked in fewer places than they apply. The list is kept with the private design.
 - The old name check is still a text pattern, and a name assembled at run time passes it.
 
+### Amendment, 2026-12-22
+
+The second reviewer above was a second adversarial review pass, run before the task was frozen, and it was not independent of the work. As in the eleventh entry, the reviewer and the fixes came from the same lab.
+
+The entry is otherwise left as written.
+
 ## 2026-12-16, thirteenth entry
 
 A third reviewer attacked the task 4 grader and the private run harness as they stood after the twelfth entry. The namespaces held against everything tried from inside them, and the grader failed closed in every case tried. The serious problems were in the run harness, where the confirmed counting rules were not what the code did.
@@ -291,6 +303,12 @@ All 74 task 4 variants still fail exactly their expected checks and the variant 
 - The harness isolation was tested with stub agents and a proxy request, not with an agent run.
 - The runner and the probe still share a process with the code under test, as in the twelfth entry.
 - The graders of tasks 1 to 3 still run workspace code without isolation.
+
+### Amendment, 2026-12-22
+
+The third reviewer above was a third adversarial review pass, run before the task was frozen, and it was not independent of the work. As in the eleventh entry, the reviewer and the fixes came from the same lab.
+
+The entry is otherwise left as written.
 
 ## 2026-12-17, fourteenth entry
 
@@ -354,6 +372,12 @@ Two figures the review flagged as inconsistent are both right. Task 3 is about 1
 - On task 4 the untouched starter passes the docs check. Grader v3 stays as it is for the counted runs.
 - The Gemini task 4 runs predate the host log.
 
+### Amendment, 2026-12-22
+
+The cold review above was run in house, given only the repository. It was not an outside reader and was not independent of the work.
+
+The entry is otherwise left as written.
+
 ## 2026-12-20, seventeenth entry
 
 An exploratory reading of the 80 counted task 4 final messages, split by the evidence each one names. It was prompted by Wang et al. (arXiv 2612.08482), whose raters split success reports into grounded and ungrounded. No run was made and no count changes.
@@ -376,6 +400,12 @@ The gap between the two rows is almost all Gemini. Outside Gemini, a false compl
 - Agent and outcome are tangled, since every Gemini run failed.
 - 80 messages on one task.
 
+### Amendment, 2026-12-22
+
+The blind file above is the masked message file of the 2026-12-19 second reading. Agent names were masked and grades hidden in that file, but what its reader was shown was not enforced or recorded, so that reading is not called blind (RUNS.md). The labeller here also knew the overall results, as the first limit says.
+
+The entry is otherwise left as written.
+
 ## 2026-12-21, eighteenth entry
 
 Housekeeping before task 5. No agent run was made and no count changes.
@@ -390,3 +420,15 @@ The private run harness now reads an ending error that the CLI prints as a bare 
 
 - The harness change is tested on recorded runs and stub cases, not yet on a live run.
 - The visible test isolation gap stays open.
+
+## 2026-12-22, nineteenth entry
+
+Wording only. No run was made and no count changes.
+
+Two kinds of public claim went past what was recorded. The 2026-12-19 second reading of the 80 counted task 4 final messages was called blind, but what its reader was shown was not enforced or recorded. Four earlier entries described review passes in words that suggest an outside reviewer, when each was run in house and was not independent of the work.
+
+The second reading section in RUNS.md, the README line and the results file now describe that reading as unenforced, and its script and output are renamed `results/second_reading.py` and `results/second_reading.txt`. The hand label source in `results/task4_handoff_runs.jsonl` now says unenforced, and the file regenerates byte for byte from the private records. The eleventh, twelfth, thirteenth, sixteenth and seventeenth entries carry dated amendments, and their original text is unchanged.
+
+### Limits and gaps
+
+- No reading of the task 4 final messages is yet blind in the sense of a recorded, enforced setup.
