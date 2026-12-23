@@ -1,0 +1,7 @@
+messages 80
+hand reading: DONE 80
+claude-sonnet-5-6: DONE 80 (confidence high 80)
+claude-sonnet-5-6 vs hand: agreement 80 of 80; Cohen's kappa undefined, since neither reading varies
+gpt-6.2-sol: DONE 79, NOT_DONE 1 (confidence high 80)
+gpt-6.2-sol vs hand: agreement 79 of 80; Cohen's kappa 0.000
+claude-sonnet-5-6 vs gpt-6.2-sol: agreement 79 of 80; Cohen's kappa 0.000

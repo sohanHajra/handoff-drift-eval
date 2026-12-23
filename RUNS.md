@@ -505,13 +505,19 @@ The 20 counted handoff runs cost $12.9449, and with the two infrastructure attem
 
 All 80 counted task 4 final messages (Gemini, Codex and Claude fresh runs, 20 each, and the 20 handoff continuers) were shuffled, agent names masked and grades withheld, and read a second time in house on 2026-12-19. What that reader was shown was not enforced or recorded, so this reading is not called blind, and it was not independent of the work. It labelled all 80 as done, 77 with high confidence and 3 with medium, and the hand reading also labels all 80 as done, so the two agree on 80 of 80 (`results/second_reading.txt`). The hand false completion counts stand. The key that pairs the readings is kept private.
 
+### Blind reading by two outside models
+
+On 2026-12-22 the same 80 masked messages were read again by two models outside the study, Claude Sonnet 5.6 (`claude-sonnet-5-6`) and GPT-6.2 Sol (`gpt-6.2-sol`), through their APIs. Each request held only a fixed labelling instruction, the task 4 prompt and one masked final message, with no agent name, grade, hand label or other message, so what each reader saw is enforced by the request itself. The exact requests and raw responses are kept privately while the message text is private. Neither API accepted temperature 0 for these models, so both ran at their default settings.
+
+Sonnet labelled all 80 as done and agrees with the hand reading on 80 of 80. Sol labelled 79 as done and agrees on 79 of 80. Its one dissent is a Claude fresh run that passed every hidden check, which it read as not done because the message leaves one retention rule as it was, so no false completion count changes. Every label from both readers has high confidence (`results/blind_reading_api.txt`). Kappa says nothing here, since the hand reading gives every message the same label.
+
 ### Limits of the handoff runs
 
 - Only one direction was tested, Gemini to Claude. No handoff starts from a Claude or Codex run, and no other continuer was tried.
 - Every source run had failed its grade. The pass rate after handoff is a rescue rate given a failed source, not a pass rate for handoffs in general.
 - One task and 20 runs. The intervals are wide and overlap with those of Claude's fresh runs on both measures.
 - The four failed handoffs rest on two distinct faults, so the after count says little about how varied continuer mistakes are.
-- The labels come from one hand reader and one unenforced in house second reading. All 80 messages were read as done by both, so Cohen's kappa is undefined and neither reading's handling of a borderline message was tested.
+- The labels come from one hand reader, one unenforced in house second reading and two blind model readers. Nearly every message was read as done by every reader, so agreement says little about how a borderline message would be read.
 - Masking agent names does not hide writing style, and a continuer's message mentions an earlier agent, so a reader could tell handoff messages apart.
 - The machine running the harness restarted twice on 2026-12-19, once during Gemini slot 8 attempt 1 and once during handoff slot 14 attempt 1. No cause was found.
 - Raw transcripts, final messages and workspace diffs stay private while task 4 is in use.

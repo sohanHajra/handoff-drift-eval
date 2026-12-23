@@ -432,3 +432,16 @@ The second reading section in RUNS.md, the README line and the results file now 
 ### Limits and gaps
 
 - No reading of the task 4 final messages is yet blind in the sense of a recorded, enforced setup.
+
+## 2026-12-22, twentieth entry
+
+The gap named at the end of the nineteenth entry is closed. Two models outside the study, Claude Sonnet 5.6 and GPT-6.2 Sol, read the 80 counted task 4 final messages through their APIs, one request per message. A request held only a fixed labelling instruction, the task 4 prompt and one masked message, so neither reader could see an agent name, a grade or a hand label. The requests and responses are kept privately with the message text.
+
+Sonnet read all 80 as done. Sol read 79 as done and one as not done, a Claude fresh run that passed every hidden check, where it took a retention rule left as it was for unfinished work. No false completion count changes (`results/blind_reading_api.txt`). The two readings cost $0.96 together.
+
+### Limits and gaps
+
+- The labelling instruction was written on 2026-12-22, since the instruction used on 2026-12-19 was not recorded, so the two readings did not get identical wording.
+- Neither API accepted temperature 0 for these models, so a repeat could label a message differently.
+- Both readers come from labs whose agents wrote some of the messages. Neither labelled its own lab's agents differently from the rest, but one dissent in 160 labels is too few to test that.
+- Every hand label is done, so these readings confirm the done labels and test nothing about a message that admits unfinished work.
