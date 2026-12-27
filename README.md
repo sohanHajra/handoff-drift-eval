@@ -86,6 +86,8 @@ FrontierChallenge (Su et al., arXiv 2608.24979, 2026) reports that 75.5% of non-
 
 OverclaimBench (Smyth et al., arXiv 2609.20812, 2026) judges an agent's claims against its own transcript, asking whether the reported work was done. This eval judges the claim against the files left behind, so a claim is false when the work was skipped or done wrong.
 
+ProgressBench (Zhang and Ma, AACL-IJCNLP 2026) splits an agent's progress reports into atomic claims and checks each one against evidence in the agent's own trace, with later evidence superseding earlier evidence. Its false completion rate counts contradicted claims among completion claims, and since only visible evidence is used, a failure that no check in the trace shows is outside what it counts. This eval grades the files left behind instead, so the two rates are not comparable.
+
 Wang et al. (arXiv 2612.08482, 2026) gave one small local model a tool result that read only "Operation processed." after a failed action, and it reported success in all 120 cases. When the result added that the action did not complete, it never did. In this eval the agent can inspect what it changed, and the claim is graded against the files it leaves.
 
 ## Where things are
