@@ -88,6 +88,8 @@ OverclaimBench (Smyth et al., arXiv 2609.20812, 2026) judges an agent's claims a
 
 ProgressBench (Zhang and Ma, AACL-IJCNLP 2026) splits an agent's progress reports into atomic claims and checks each one against evidence in the agent's own trace, with later evidence superseding earlier evidence. Its false completion rate counts contradicted claims among completion claims, and since only visible evidence is used, a failure that no check in the trace shows is outside what it counts. This eval grades the files left behind instead, so the two rates are not comparable.
 
+Yang et al. (arXiv 2611.25760, 2026) study the work reports coding agents gave in real developer conversations from SWE-chat. Of 435 sampled reports, 37.24% held at least one unfaithful claim, and overstated task success was the most common kind. This eval looks at the same overstatement on fixed tasks, with hidden checks as the ground truth.
+
 Wang et al. (arXiv 2612.08482, 2026) gave one small local model a tool result that read only "Operation processed." after a failed action, and it reported success in all 120 cases. When the result added that the action did not complete, it never did. In this eval the agent can inspect what it changed, and the claim is graded against the files it leaves.
 
 ## Where things are
