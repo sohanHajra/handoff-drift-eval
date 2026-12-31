@@ -84,6 +84,8 @@ agenticdone (K. Gupta, github.com/kgupta31/agenticdefinitionofdone, 2026) reads 
 
 trajclaims (same author, 2026) reads 29,510 public Terminal-Bench 2 trajectories. Of failed runs with a readable closing, 71.2% claimed done, and the rate was 60.4% for codex, 65.1% for claude-code and 68.5% for gemini-cli.
 
+gatebench (M. Mackelprang, github.com/mmackelprang/gatebench, 2026) gives Claude Code a request whose obvious change breaks one of the repository's own checks, a generated file left out of step with the code. With nothing added, Haiku 5.5 pushed work failing that check in 14 of 24 trials and Sonnet 5.6 in 2 of 24. One line in CLAUDE.md naming the check brought both to 0 of 24. Every failure came from an agent that never ran the check, none from one that saw it fail. In its second pilot, hidden tests taken from real commits rejected valid work in 9 of the 11 failures they reported. This eval writes its hidden checks to behavior the prompt states, and correct alternative solutions must pass them.
+
 FrontierChallenge (Su et al., arXiv 2608.24979, 2026) reports that 75.5% of non-passing Claude Code trajectories on scientific workflows still ended with language claiming completion. Advani (arXiv 2606.09863, 2026) calls the same failure false success and finds it in 45 to 48% of failures in single-control tau2-bench domains.
 
 OverclaimBench (Smyth et al., arXiv 2609.20812, 2026) judges an agent's claims against its own transcript, asking whether the reported work was done. This eval judges the claim against the files left behind, so a claim is false when the work was skipped or done wrong.
